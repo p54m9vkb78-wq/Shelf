@@ -347,7 +347,7 @@ function results(q){
   const ms=S.meals.filter(hit);if(ms.length)h+=`<h3>Your meals</h3>`+ms.map(m=>{const s=sum(m.items);return `<div class="mealrow"><button class="row" data-a="usemeal" data-id="${m.id}"><span>${esc(m.name)}<small>${m.items.length} items, ${r0(s.p)} g protein</small></span><b>${r0(s.k)}</b></button><button class="del" data-a="delmeal" data-id="${m.id}" aria-label="Delete ${esc(m.name)}">${ic('x')}</button></div>`}).join('');
   const a=mine.filter(hit).slice(0,q?20:15);if(a.length)h+=`<h3>${q?'Your foods':'Recent'}</h3>`+a.map(frow).join('');
   if(q){const ids=new Set(mine.map(f=>f.id)),b=BASE.filter(f=>!ids.has(f.id)&&hit(f)).slice(0,25);if(b.length)h+=`<h3>Everyday foods, typical values</h3>`+b.map(frow).join('');
-   h+=`<button class="link" data-a="online">Search packaged products for "${esc(q)}"</button><div id="on"></div>`}
+   h+=`<p class="note">${h?'Packaged product not here?':'No match.'} Scan its barcode, or tap New food to add it once.</p>`}
   else if(!a.length)h+=`<p class="note">Try "chicken", "rice" or "flat white". Anything you log shows here next time.</p>`;
   $('#res').innerHTML=h}
 const find=id=>S.foods[id]||BASE.find(f=>f.id===id)||ctx.tmp?.[id];
@@ -403,11 +403,6 @@ async function lookup(raw){let code=String(raw).replace(/\D/g,'');if(code.length
    const f=j.product?parse(j.product,code):null;
    if(f&&f.k!=null&&f.name)vPortion(f);else vCustom({code,name:f?.name,brand:f?.brand},'This one is not in the database yet. Copy the panel once and it will scan instantly from then on.');
   }catch{if(!here())return;open('No connection',`<p>Could not reach the food database. Your saved foods still work offline.</p><button class="main" data-a="retry" data-c="${code}">Try again</button><div class="two"><button data-a="manual" data-c="${code}">Type it from the pack</button></div>`)}finally{clearTimeout(tm)}}
-async function online(){const q=$('#q').value.trim().replace(/["\\():*?~^\[\]{}]/g,' '),o=$('#on');if(!q)return;o.innerHTML='<div class="wait"></div>';
-  try{const go=async s=>{const r=await fetch('https://search.openfoodfacts.org/search?page_size=20&fields=code,product_name,brands&q='+encodeURIComponent(s),{signal:AbortSignal.timeout?.(12000)});if(!r.ok)throw 0;return(await r.json()).hits||[]};
-   let h=await go(q+' countries_tags:"en:australia"');if(!h.length)h=await go(q);if(!o.isConnected)return;h=h.filter(x=>x.product_name&&/^\d{8,14}$/.test(x.code));
-   o.innerHTML=h.length?h.map(x=>`<button class="row" data-a="code" data-c="${x.code}"><span>${esc(x.product_name)}<small>${esc([].concat(x.brands||[]).map(b=>String(b).replace(/^\w\w:/,'')).join(', '))}</small></span></button>`).join(''):'<p class="note">Nothing found. Scan it, or add it as a new food.</p>'
-  }catch{if(o.isConnected)o.innerHTML='<p class="note">Product search is not available right now. Scanning the barcode is quicker anyway.</p>'}}
 
 /* ---------- actions ---------- */
 const A={
@@ -415,7 +410,7 @@ const A={
  box:b=>{const r=PREP.flatMap(w=>w.meals).find(x=>x.id===b.dataset.id);if(b.dataset.m)day=today();const d=day;put({name:r.name,m:b.dataset.m||ctx.m,...r.s});const id=list(d).at(-1).id;save();close();tab='today';draw();scrollTo(0,0);toast(`${r.name} added`,()=>drop(d,id))},
  day:b=>{day=shift(day,+b.dataset.n);if(day>today())day=today();draw()},add:b=>vAdd(b.dataset.m),addnow:()=>vAdd(),close,scan:()=>vScan(),scannow:()=>{ctx={};vScan()},
  edit:b=>{const e=list(day).find(x=>x.id===b.dataset.id);if(!e)return;ctx={};e.per?vPortion({...(S.foods[e.food]||{}),id:e.food,name:e.name,...e.per},e):vQuick(e)},
- pick:b=>vPortion(find(b.dataset.id)),commit,custom:()=>vCustom({name:$('#q')?.value||''}),quick:()=>vQuick(),online,code:b=>lookup(b.dataset.c),retry:b=>lookup(b.dataset.c),manual:b=>vCustom({code:b.dataset.c}),
+ pick:b=>vPortion(find(b.dataset.id)),commit,custom:()=>vCustom({name:$('#q')?.value||''}),quick:()=>vQuick(),retry:b=>lookup(b.dataset.c),manual:b=>vCustom({code:b.dataset.c}),
  fix:()=>vCustom(ctx.f),setmeal:b=>{ctx.m=b.dataset.m;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if($('#cm'))calcP()},
  step:b=>{const i=$('#g'),s=ctx.s<=60?ctx.s/2:ctx.s>=200?50:10;i.value=r1(Math.max(1,num(i.value)+s*b.dataset.n));calcP()},setg:b=>{$('#g').value=r1(+b.dataset.g);calcP()},
  unit:b=>{if(ctx.u===b.dataset.u)return;ctx.u=b.dataset.u;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const i=$('#ck');i.parentNode.firstChild.textContent=ctx.u==='kj'?'Energy, kJ':'Energy, Cal';if(i.value)i.value=Math.round(ctx.u==='kj'?num(i.value)*4.184:num(i.value)/4.184)},
