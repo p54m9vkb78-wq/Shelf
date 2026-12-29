@@ -25,7 +25,7 @@ label{display:block;font-size:15px;font-weight:700}label input,label select{font
 .grid,.mv{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}.mv{grid-template-columns:1fr 1fr 1fr;align-items:end}.mv button,.two button,.btn,.unit button,.seg button,.chips button,#bf button{border:2px solid var(--ink);height:50px;font-weight:700;font-size:16px;padding:0 10px;display:grid;place-items:center;text-align:center}
 [aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}
 .main{display:flex;width:100%;min-height:58px;background:var(--y);color:var(--k);font-weight:700;font-size:19px;align-items:center;justify-content:center;gap:10px;margin:12px 0}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:12px 0}.btn{cursor:pointer}
+.lab{margin:0 0 12px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:12px 0}.btn{cursor:pointer}
 .wk{display:grid;grid-template-columns:1fr 1fr;gap:16px}.wk b{display:block;font:800 36px/1 BC,Impact,sans-serif}.wk span{color:var(--mut);font-size:15px}
 ol{padding-left:22px;margin:6px 0}li{margin:8px 0}p{margin:8px 0}.tip{background:var(--soft);margin-inline:-20px;padding-inline:20px}
 .two2{grid-template-columns:1fr 1fr}summary{min-height:44px;display:flex;align-items:center;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}ul{padding-left:22px;margin:0}.run{display:grid;grid-template-columns:74px 1fr;padding:9px 0}.run+.run{border-top:1px solid var(--ln)}.run b{font:800 23px/1.1 BC,Impact,sans-serif}.tick{display:flex;align-items:center;gap:12px;min-height:48px;font-size:17px;font-weight:400;border-bottom:1px solid var(--ln)}.tick span{flex:1}.tick b{font-size:15px;text-align:right;max-width:45%}.tick input{width:24px;height:24px;flex:none;margin:0;padding:0}.tick input:checked{background:var(--ink)}.tick:has(:checked) span{text-decoration:line-through;color:var(--mut)}
@@ -338,7 +338,7 @@ sh.addEventListener('close',stopCam);sh.addEventListener('click',e=>{if(e.target
 let tt;function toast(m,undo){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>${undo?'<button>Undo</button>':''}`;(sh.open?sh:document.body).append(t);t.hidden=false;if(undo)t.querySelector('button').onclick=()=>{undo();save();draw();t.hidden=true};clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,5000)}
 const nowMeal=()=>{const h=new Date().getHours();return h<11?MEALS[0]:h<15?MEALS[1]:h>=17&&h<21?MEALS[2]:MEALS[3]};
 const seg=()=>`<div class="seg" role="group" aria-label="Meal">${MEALS.map(m=>`<button type="button" data-a="setmeal" data-m="${m}" aria-pressed="${ctx.m===m}">${m}</button>`).join('')}</div>`;
-function vAdd(m){ctx={m:m||nowMeal()};open('Add food',`<button class="main scan" data-a="scan">${ic('s')} Scan barcode</button>
+function vAdd(m){ctx={m:m||nowMeal()};open('Add food',`<button class="main scan" data-a="scan">${ic('s')} Scan barcode</button><label class="btn lab">Photo of a nutrition label<input type="file" class="lp" accept="image/*" hidden></label>
  <input id="q" type="search" placeholder="Search foods" aria-label="Search foods" autocomplete="off" enterkeyhint="search"><div class="two"><button data-a="quick">Just calories</button><button data-a="custom">New food</button></div><div id="res"></div>`);results('')}
 const frow=(f,i)=>`<button class="row" data-a="pick" data-id="${esc(f.id)}"><span>${esc(f.name)}<small>${f.brand?esc(f.brand)+', ':''}${r1(f.serve||100)} g${f.sn?' ('+esc(f.sn)+')':''}</small></span><b>${r0(f.k*(f.serve||100)/100)}</b></button>`;
 function results(q){
@@ -347,7 +347,7 @@ function results(q){
   const ms=S.meals.filter(hit);if(ms.length)h+=`<h3>Your meals</h3>`+ms.map(m=>{const s=sum(m.items);return `<div class="mealrow"><button class="row" data-a="usemeal" data-id="${m.id}"><span>${esc(m.name)}<small>${m.items.length} items, ${r0(s.p)} g protein</small></span><b>${r0(s.k)}</b></button><button class="del" data-a="delmeal" data-id="${m.id}" aria-label="Delete ${esc(m.name)}">${ic('x')}</button></div>`}).join('');
   const a=mine.filter(hit).slice(0,q?20:15);if(a.length)h+=`<h3>${q?'Your foods':'Recent'}</h3>`+a.map(frow).join('');
   if(q){const ids=new Set(mine.map(f=>f.id)),b=BASE.filter(f=>!ids.has(f.id)&&hit(f)).slice(0,25);if(b.length)h+=`<h3>Everyday foods, typical values</h3>`+b.map(frow).join('');
-   h+=`<p class="note">${h?'Packaged product not here?':'No match.'} Scan its barcode, or tap New food to add it once.</p>`}
+   h+=`<p class="note">${h?'Packaged product not here?':'No match.'} Scan its barcode or photograph its label.</p>`}
   else if(!a.length)h+=`<p class="note">Try "chicken", "rice" or "flat white". Anything you log shows here next time.</p>`;
   $('#res').innerHTML=h}
 const find=id=>S.foods[id]||BASE.find(f=>f.id===id)||ctx.tmp?.[id];
@@ -366,18 +366,83 @@ function commit(){const g=num($('#g').value),f=ctx.f;if(g<=0||g>5000){toast('Ent
   S.foods[f.id]={...f,last:Date.now(),lastG:g};const d=day;
   if(ctx.e){Object.assign(list(day).find(x=>x.id===ctx.e.id)||{},v);save();close();draw();toast('Saved')}
   else{put(v);const id=list(day).at(-1).id;save();close();tab='today';draw();toast(`${f.name} added`,()=>drop(d,id))}}
-function vCustom(f={},msg){ctx.edit=f;open(f.k!=null?'Fix nutrition':'New food',`${msg?`<p>${esc(msg)}</p>`:''}<form id="cf" novalidate>${fld('cname','Name',esc(f.name||''),'text')}
+function vCustom(f={},msg){ctx.edit=f;open(f.label?'From the label':f.k!=null?'Fix nutrition':'New food',`${msg?`<p>${esc(msg)}</p>`:''}<label class="btn lab">${f.label?'Retake photo':'Fill it in from a photo'}<input type="file" class="lp" accept="image/*" hidden></label><form id="cf" novalidate>${fld('cname',f.label?'Name (optional)':'Name',esc(f.name||''),'text')}
  <div class="unit" role="group" aria-label="Energy unit"><button type="button" data-a="unit" data-u="kj" aria-pressed="true">Pack shows kJ</button><button type="button" data-a="unit" data-u="cal" aria-pressed="false">Calories</button></div>
  <p class="note">Copy the <b>per 100 g</b> (or per 100 ml) column.</p><div class="grid">${fld('ck','Energy, kJ',f.k!=null?Math.round(f.k*4.184):'')}${fld('cp','Protein, g',f.p!=null?r1(f.p):'')}${fld('cc','Carbs, g',f.c!=null?r1(f.c):'')}${fld('cfat','Fat, g',f.f!=null?r1(f.f):'')}${fld('cs','Serve size, g',f.serve||'','decimal','100')}</div>
- <p class="err" id="cerr" role="alert"></p><button class="main">Save and choose amount</button></form>`,f.name?'':'#cname');ctx.u='kj'}
+ <p class="err" id="cerr" role="alert"></p><button class="main">Save and choose amount</button></form>`,'');ctx.u='kj'}
 function saveCustom(){const o=ctx.edit||{},n=$('#cname').value.trim(),e=num($('#ck').value),k=ctx.u==='kj'?e/4.184:e;let er='';
   const p=num($('#cp').value),c=num($('#cc').value),f=num($('#cfat').value);
-  if(!n)er='Give it a name.';else if($('#ck').value.trim()==='')er='Add the energy value.';else if(k>930)er='Too high for 100 g. Check kJ or Calories is picked correctly.';else if(p+c+f>105)er='Protein, carbs and fat add to more than 100 g. Use the per 100 g column.';
+  if(!n&&!o.label)er='Give it a name.';else if($('#ck').value.trim()==='')er='Add the energy value.';else if(k>930)er='Too high for 100 g. Check kJ or Calories is picked correctly.';else if(p+c+f>105)er='Protein, carbs and fat add to more than 100 g. Use the per 100 g column.';
   if(er){$('#cerr').textContent=er;return}
-  const base=o.src==='base';const F={...o,id:(!base&&o.id)||(o.code?'c'+o.code:'m'+uid()),name:n,k,p,c,f,serve:num($('#cs').value)||100,sn:base?o.sn:o.sn||'',src:'mine'};
+  const base=o.src==='base';const F={...o,label:undefined,id:(!base&&o.id)||(o.code?'c'+o.code:'m'+uid()),name:n||'Food from label',k,p,c,f,serve:num($('#cs').value)||100,sn:base?o.sn:o.sn||'',src:'mine'};
   F.last=Date.now();S.foods[F.id]=F;save();vPortion(F,ctx.e)}
 function vQuick(e){ctx={...ctx,e,q:1,m:e?e.m:ctx.m};open(e?'Edit':'Just calories',`<form id="qf" novalidate><div class="grid">${fld('qk','Calories',e?Math.round(e.k):'','numeric')}${fld('qp','Protein, g (optional)',e?Math.round(e.p):'','decimal')}</div>${fld('qn','What was it? (optional)',e?esc(e.name):'','text')}${seg()}<p class="err" id="qerr" role="alert"></p><button class="main">${e?'Save':'Add'}</button>${e?'<div class="two"><button type="button" data-a="remove">Remove</button></div>':''}</form>`,'#qk')}
 
+/* ---------- nutrition label reader (runs on the phone, photo never leaves it) ---------- */
+let ocr;
+const getOcr=()=>ocr??=(async()=>{const u=f=>new URL('ocr/'+f,location.href).href;
+  if(!self.Tesseract)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=u('tesseract.min.js');s.onload=ok;s.onerror=no;document.head.append(s)});
+  return Tesseract.createWorker('eng',1,{workerPath:u('worker.min.js'),corePath:u('tesseract-core-simd-lstm.wasm.js'),langPath:u('').replace(/\/$/,''),workerBlobURL:false})})().catch(e=>{ocr=null;throw e});
+async function cleanPhoto(file){
+  const b=await createImageBitmap(file),k=Math.min(2,1900/Math.max(b.width,b.height)),w=Math.round(b.width*k),h=Math.round(b.height*k);
+  const mk=(W,H)=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},c=mk(w,h),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0,w,h);
+  // Even out shadows by dividing by a blurred copy, and flip white-on-dark labels
+  const s=mk(Math.max(1,w>>5),Math.max(1,h>>5)),sx=s.getContext('2d');sx.imageSmoothingQuality='high';sx.drawImage(c,0,0,s.width,s.height);
+  const g=mk(w,h),gx=g.getContext('2d',{willReadFrequently:true});gx.imageSmoothingQuality='high';gx.drawImage(s,0,0,w,h);
+  const I=x.getImageData(0,0,w,h),B=gx.getImageData(0,0,w,h).data,d=I.data;let m=0;for(let i=0;i<B.length;i+=64)m+=B[i]+B[i+1]+B[i+2];const dark=m/(B.length/64)/3<95;
+  for(let i=0;i<d.length;i+=4){let v=d[i]*.3+d[i+1]*.59+d[i+2]*.11,q=B[i]*.3+B[i+1]*.59+B[i+2]*.11;if(dark){v=255-v;q=255-q}v=Math.max(0,Math.min(255,(v/Math.max(q,30)-.3)*400));d[i]=d[i+1]=d[i+2]=v}
+  x.putImageData(I,0,0);
+  // Straighten: the right angle gives the sharpest row profile
+  const q=Math.min(1,700/Math.max(w,h)),sw=Math.round(w*q),shh=Math.round(h*q),t=mk(sw,shh),tx=t.getContext('2d',{willReadFrequently:true});tx.drawImage(c,0,0,sw,shh);
+  const td=tx.getImageData(0,0,sw,shh).data,pt=[];for(let Y=0;Y<shh;Y++)for(let X=0;X<sw;X++)if(td[(Y*sw+X)*4]<120&&X>sw*.08&&X<sw*.92&&Y>shh*.08&&Y<shh*.92)pt.push(X-sw/2,Y-shh/2);
+  let ang=0,top=-1;const tryA=a=>{const r=a*Math.PI/180,sn=Math.sin(r),cs=Math.cos(r),H=new Float32Array(shh*2);for(let i=0;i<pt.length;i+=2)H[Math.round(pt[i+1]*cs-pt[i]*sn+shh)|0]++;let e=0;for(let i=1;i<H.length;i++)e+=(H[i]-H[i-1])**2;if(e>top){top=e;ang=r}};for(let a=-12;a<=12;a+=.5)tryA(a);const mid=ang*180/Math.PI;for(let a=mid-.4;a<mid+.45;a+=.1)tryA(a);
+  const o=mk(w,h),ox=o.getContext('2d',{willReadFrequently:true});ox.fillStyle='#fff';ox.fillRect(0,0,w,h);ox.translate(w/2,h/2);ox.rotate(-ang);ox.drawImage(c,-w/2,-h/2);ox.setTransform(1,0,0,1,0,0);
+  // Rub out table rules: any dark run far longer than a letter
+  const O=ox.getImageData(0,0,w,h),D=O.data,ink=new Uint8Array(w*h),kill=new Uint8Array(w*h);for(let i=0;i<ink.length;i++)ink[i]=D[i*4]<225?1:0;
+  const L=Math.round(w/22);const scan=(n,m,at)=>{for(let j=0;j<n;j++){let st=-1,gp=0;for(let i=0;i<=m;i++){const on=i<m&&ink[at(j,i)];if(on){if(st<0)st=i;gp=0}else if(st>=0&&(++gp>2||i===m)){if(i-gp-st>=L)for(let z=st;z<=i-gp;z++)kill[at(j,z)]=1;st=-1;gp=0}}}};
+  scan(h,w,(j,i)=>j*w+i);scan(w,h,(j,i)=>i*w+j);
+  for(let Y=2;Y<h-2;Y++)for(let X=2;X<w-2;X++){const i=Y*w+X;if(kill[i])for(const n of[i,i-1,i+1,i-w,i+w,i-w-w,i+w+w,i-2,i+2]){D[n*4]=D[n*4+1]=D[n*4+2]=255}}
+  ox.putImageData(O,0,0);return o}
+function rowsOf(data){
+  const ws=[];for(const b of data.blocks||[])for(const p of b.paragraphs)for(const l of p.lines)for(const w of l.words)if(w.text.trim())ws.push({t:w.text,x:w.bbox.x0,y:(w.bbox.y0+w.bbox.y1)/2,h:w.bbox.y1-w.bbox.y0});
+  ws.sort((a,b)=>a.y-b.y);const R=[];
+  for(const w of ws){const r=R.find(r=>Math.abs(r.y-w.y)<Math.min(r.h,w.h)*.55);if(r){r.w.push(w);r.y=(r.y*(r.w.length-1)+w.y)/r.w.length}else R.push({y:w.y,h:w.h,w:[w]})}
+  return R.map(r=>r.w.sort((a,b)=>a.x-b.x).map(w=>w.t).join(' '))}
+function readLabel(rows){
+  rows=rows.map(r=>r.toLowerCase().replace(/[|\[\]{}]/g,' ').replace(/(\d)\s*,\s*(\d)/g,'$1.$2').replace(/(\d)\s*\.\s+(\d)/g,'$1.$2').replace(/(\d)[o](?=[\d.g\s]|$)/g,'$10').replace(/\bo(?=\.\d)/g,'0').replace(/[¢€]/g,'g').replace(/(\d)\s*k(?!c)[^\s\d]?/g,'$1kj').replace(/(\d\.\d)\s?[9q](?![\d.g%])/g,'$1g').replace(/(^|[^\d.])(\d{1,2}) (\d)\s?[g9q](?![\d.%])/g,'$1$2.$3g').replace(/(^|[^\d.])0(\d)\s*g/g,'$10.$2g'));
+  const all=rows.join('\n'),sv=/serv\w*\s*(?:size)?\s*[:;.]?\s*(?:[^\d\n]{0,12})(\d+(?:\.\d+)?)\s*(?:g|m[l1i])/.exec(all),sz=/size\D{0,4}(\d{2,3})9\b/.exec(all),serve=sv?+sv[1]:sz?+sz[1]:0;
+  const vals=(r,energy)=>{const o=[];for(const m of r.matchAll(/(<|less than|approx\w*)?\s*(\d+(?:\.\d+)?)\s*(kj|kcal|cal|mg|g|%)?/g)){if(m[3]==='%'||m[3]==='mg')continue;if(energy&&(m[3]==='kcal'||m[3]==='cal'))continue;o.push({v:/<|less/.test(m[1]||'')?+m[2]/2:+m[2],u:m[3]||''})}return o};
+  const row=(re,no)=>rows.find(r=>re.test(r)&&!(no&&no.test(r))&&/\d/.test(r));
+  // Which column is per 100 g? Australian panels put it last
+  const hd=rows.find(r=>/serv/.test(r)&&/100/.test(r)&&!/size|package/.test(r)),first=hd?hd.indexOf('100')<hd.search(/serv/):false,only100=!hd&&/100\s*(g|m[l1i])/.test(all)&&!/per\s*serv/.test(all);
+  const get=(r,en)=>{if(!r)return null;let a=vals(r,en);const u=a.filter(x=>x.u);if(en){const kj=a.filter(x=>x.u==='kj');if(kj.length)a=kj.length>1?kj:a.filter(x=>x.v>30);}else if(u.length>=2)a=u;
+    a=a.slice(0,2);if(!a.length)return null;if(a.length===1)return only100?{h:a[0]}:hd||serve?{s:a[0],one:1}:{h:a[0]};return first?{h:a[0],s:a[1]}:{s:a[0],h:a[1]}};
+  const er=row(/en[ea]r[gq]/)||rows.find(r=>/\d\s*kj/.test(r)),E=get(er,true),P=get(row(/[op]rot|otein/)),C=get(row(/carb/)),F=get(row(/\bfats?\b|\bfat[,.]|total fat/,/sat|trans|poly|mono|free/));
+  let cal;const cr=rows.find(r=>/\d\s*k?cal/.test(r));if(cr){const c=[...cr.matchAll(/(\d+(?:\.\d+)?)\s*k?cal/g)].map(m=>+m[1]);cal=c.length>1?c[first?0:1]:null}
+  const opts=(q,en)=>{if(!q)return[{v:null,c:.5}];const o=[],k=serve?100/serve:0,add=(v,c)=>{if(isFinite(v)&&v>=0&&(en?v<=3900:v<=100))o.push({v:Math.round(v*100)/100,c,z:src})};
+    let src='';const each=(x,m,c,z)=>{src=z;add(x.v*m,c);const s=String(x.v);if(!en&&!x.u&&/9$/.test(s)&&s.length>1)add(+s.slice(0,-1).replace(/\.$/,'')*m,c+(/\.\d9$/.test(s)?-.06:.03));if(!en&&!s.includes('.')&&x.v>=10)add(x.v/10*m,c+.08);if(!en&&!s.includes('.')&&/9$/.test(s)&&x.v>=100)add(+s.slice(0,-1)/10*m,c+.05);if(en&&!x.u&&x.v>300)add(Math.floor(x.v/10)*m,c+.05)};
+    if(q.h)each(q.h,1,0,'h');if(q.s&&k)each(q.s,k,q.h?.12:.02,'s');
+    // Agreement between the two columns is strong evidence
+    if(q.h&&q.s&&k)for(const a of o)if(a.z==='h'&&o.some(b=>b.z==='s'&&Math.abs(b.v-a.v)<=Math.max(.4*k*.5+.1,a.v*.04))){a.c-=.05;a.g=1}
+    return o.length?o:[{v:null,c:.5}]};
+  const eo=opts(E,true);if(cal)eo.push({v:cal*4.184,c:.04});let best;
+  for(const e of eo)for(const p of opts(P))for(const c of opts(C))for(const f of opts(F)){let s=e.c+p.c+c.c+f.c;
+    if(e.v!=null&&p.v!=null&&c.v!=null&&f.v!=null){const t=(p.v*17+c.v*17+f.v*37);s+=Math.max(0,Math.abs(t-e.v)-20)/Math.max(e.v,80);if(p.v+c.v+f.v>103)s+=1}
+    if(!best||s<best.s)best={s,g:[e,p,c,f].filter(z=>z.g).length,e:e.v,p:p.v,c:c.v,f:f.v}}
+  const n=['e','p','c','f'].filter(k=>best[k]!=null).length,t=(best.p||0)*17+(best.c||0)*17+(best.f||0)*37;
+  // No per 100 g column and no serve size to convert with
+  const guess=!serve&&!!(E?.s&&!E.h);
+  return{k:best.e!=null?best.e/4.184:null,p:best.p,c:best.c,f:best.f,serve,n,ok:n===4&&(best.g===4||(!serve&&best.s<.02))&&Math.abs(t-best.e)<=Math.max(45,best.e*.14),guess,s:best.s-n}}
+async function scanLabel(file){
+  const keep=ctx,code=ctx.edit?.code||ctx.f?.code,name=$('#cname')?.value.trim()||ctx.edit?.name||'';
+  open('Reading the label',`<div class="wait"></div><p id="ls">Getting the photo ready</p><p class="note">The first time takes a bit longer while the reader downloads (about 7 MB). After that it works offline.</p>`);const T=$('#shb').firstChild,here=()=>T.isConnected&&sh.open;
+  try{const img=await cleanPhoto(file),w=await getOcr();if(!here())return;$('#ls').textContent='Reading the numbers';let best;
+    for(const psm of['6','4','11']){await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});const{data}=await w.recognize(img,{},{text:true,blocks:true});if(!here())return;
+      for(const rows of[rowsOf(data),(data.text||'').split('\n')]){const r=readLabel(rows);if(!best||r.s<best.s)best=r}if(best.ok)break}
+    ctx=keep;const o=keep.edit||{};
+    if(best.n<2){vCustom({...o,code,name},'Could not read that one. Fill the frame with just the nutrition table, keep it flat and avoid glare, or type it in.');return}
+    vCustom({...o,code,name,k:best.k,p:best.p,c:best.c,f:best.f,serve:best.serve||o.serve||'',label:1},best.guess?'I could only find per serve numbers and no serve size, so these may not be per 100 g. Check them against the pack.':best.ok?'Got it. Check these match the per 100 g column.':'Some of this may be off. Check each number against the per 100 g column.')
+  }catch(e){if(here()){ctx=keep;vCustom({...keep.edit,code,name},'The label reader could not load. Check your connection and try again, or type it in.')}}}
 /* ---------- barcode ---------- */
 let cam,loop,track;
 ZXingWASM.prepareZXingModule({overrides:{locateFile:(p,x)=>p.endsWith('.wasm')?new URL('zxing_reader.wasm',location.href).href:x+p}});
@@ -435,7 +500,7 @@ document.addEventListener('submit',e=>{e.preventDefault();({pf:saveProfile,cf:sa
 })[e.target.id]?.()});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='q')results(t.value.trim());else if(t.id==='g')calcP();else if(t.dataset.mv){const m=S.move[day]??={};m[t.dataset.mv]=num(t.dataset.mv==='steps'?t.value.replace(/[ ,]/g,''):t.value);save()}});
 document.addEventListener('focusin',e=>{if(['g','qk','wv'].includes(e.target.id))setTimeout(()=>e.target.select?.(),0)});
-document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.tick){t.checked?S.prep.tick[t.dataset.tick]=1:delete S.prep.tick[t.dataset.tick];save();return}if(t.id==='photo'&&t.files[0])photo(t.files[0]);if(t.id==='restore'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text());if(j.v!==1||!j.profile||!j.log)throw 0;const o=S;S={...blank(),...j};save();draw();toast('Backup restored',()=>S=o)}catch{toast('That is not a Shelf backup file')}t.value=''}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.tick){t.checked?S.prep.tick[t.dataset.tick]=1:delete S.prep.tick[t.dataset.tick];save();return}if(t.classList.contains('lp')&&t.files[0]){scanLabel(t.files[0]);return}if(t.id==='photo'&&t.files[0])photo(t.files[0]);if(t.id==='restore'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text());if(j.v!==1||!j.profile||!j.log)throw 0;const o=S;S={...blank(),...j};save();draw();toast('Backup restored',()=>S=o)}catch{toast('That is not a Shelf backup file')}t.value=''}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(cam){stopCam();close()}}else if(today()!==seen){if(day===seen)day=today();seen=today();if(!sh.open)draw()}});
 addEventListener('resize',()=>{if(tab==='progress'&&S.profile)chart()});
 draw();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
