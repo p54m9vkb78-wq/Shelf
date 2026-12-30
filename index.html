@@ -249,7 +249,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const blank=()=>({v:1,profile:null,log:{},foods:{},meals:[],weight:{},move:{},prep:{l:'burrito',d:'bolognese',tick:{}},backed:null});
 let S=blank(),day=today(),seen=today(),tab='today';
 try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v)S={...blank(),...j}}catch{try{localStorage.setItem(KEY+'.broken',localStorage.getItem(KEY))}catch{}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast('Could not save. Phone storage may be full.')}}
+function save(){S.rev=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast('Could not save. Phone storage may be full.')}safeSoon()}
 
 const syncMeals=()=>{if(S.mcfg)S.mcfg=S.mcfg.map(m=>({...m,n:cleanName(m.n)||'Meal'}));MEALS=mcfg().map(m=>m.n)};syncMeals();
 
@@ -310,7 +310,7 @@ function draw(){
   $('#app').innerHTML={today:vToday,progress:vProgress,plan:vPlan,prep:vPrep}[tab]();
   if(tab==='progress')chart();else flourish();
 }
-const nudge=()=>{const k=Object.keys(S.log).filter(d=>S.log[d].length).sort();return k.length>=14&&gap(S.backed||k[0],today())>=30};
+const nudge=()=>{const k=Object.keys(S.log).filter(d=>S.log[d].length).sort();return k.length>=5&&gap(S.backed||k[0],today())>=14};
 function vToday(){
   const T=planOn(day),L=list(day),t=sum(L),left=T.k-t.k,pc=Math.min(1,t.k/T.k),n=Math.round(pc*BARS.length),M=S.move[day]||{};
   const macro=(l,v,m)=>`<div><b>${r0(v)}<small> / ${m} g</small></b><i><u style="width:${Math.min(100,v/m*100)}%"></u></i><span>${l}</span></div>`;
@@ -410,7 +410,7 @@ function vPlan(){
    ${isHex(S.bgc)?'':`<div class="seg three" role="group" aria-label="Light or dark">${[['','Auto'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button data-a="mode" data-v="${v}" aria-pressed="${(S.mode||'')===v}">${l}</button>`).join('')}</div>`}
    <p class="note">Text switches between black and white by itself, so you can always read it. Only changes this phone.</p>${S.skin||S.bgc||S.mode?'<button class="link" data-a="skinreset">Reset colours</button>':''}</section>
   ${aiCard()}
-  <section><h2>Your data</h2><p>Everything lives on this phone only. Save a backup now and then. Progress photos are saved separately, from the Weight tab.</p><div class="two"><button data-a="backup">Save backup</button><label class="btn">Restore<input type="file" id="restore" accept=".json,application/json" hidden></label></div>
+  <section><h2>Your data</h2><p>Saved the moment you log it, with a second copy on this phone. ${S.backed?`Last backup file: <b>${nice(S.backed)}</b>.`:'<b>No backup file yet.</b>'} That file is your only protection if you lose the phone or delete Shelf, so keep it in iCloud Drive or email it to yourself. Progress photos are saved separately, from the Weight tab.</p><div class="two"><button data-a="backup">Save backup</button><label class="btn">Restore<input type="file" id="restore" accept=".json,application/json" hidden></label></div>
   <p class="note">Barcode data comes from Open Food Facts, which is run by volunteers, so check it against the pack the first time.</p></section></main>`;
 }
 const fld=(id,l,v,m='decimal',ph='')=>`<label>${l}<input id="${id}" inputmode="${m}" value="${v??''}" placeholder="${ph}"></label>`;
@@ -780,6 +780,18 @@ Object.assign(PA,{customise:()=>vCustomise(),cz:czGo,rxnew:()=>{S.rx??={name:'',
  rxdel:()=>{const o=S.rx,L=S.recipes||[],r=L.find(x=>x.id===o.id);S.recipes=L.filter(x=>x!==r);S.rx=null;save();close();draw();toast(r?`${r.name} deleted`:'Recipe discarded',()=>{if(r)S.recipes=L;else S.rx=o})}});
 AIF.rf=()=>{rxKeep();const r=S.rx;let e='';if(!r.name.trim())e='Give it a name.';else if(!r.items.some(i=>i.g>0))e='Add at least one ingredient.';else if(r.n<1)e='How many serves does it make?';if(e){$('#rerr').textContent=e;return}
   r.name=r.name.trim().slice(0,60);r.items=r.items.filter(i=>i.g>0);const L=S.recipes||[],i=L.findIndex(x=>x.id===r.id);if(i>=0)L[i]=r;else L.unshift({...r,id:'u'+uid()});S.recipes=L;S.rx=null;save();close();draw();toast('Recipe saved')};
+/* ---------- second copy: a separate store on the phone, plus the last 10 days as they were ---------- */
+const safeDb=()=>new Promise((ok,no)=>{const r=indexedDB.open('shelf-safe',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const safeDo=async(mode,fn)=>{const d=await safeDb();return new Promise((ok,no)=>{const t=d.transaction('c',mode),q=fn(t.objectStore('c'));t.oncomplete=()=>{d.close();ok(q?.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}})};
+let safeT=0,safeOk=null,ready=false;
+async function safeSave(){clearTimeout(safeT);safeT=0;if(!ready||!S.profile)return;const j=JSON.stringify(S);
+  try{await safeDo('readwrite',s=>{s.put(j,'now');s.put(j,'day-'+today());const k=s.getAllKeys();k.onsuccess=()=>k.result.filter(x=>x.startsWith('day-')).sort().slice(0,-10).forEach(x=>s.delete(x));return k});safeOk=await safeDo('readonly',s=>s.get('now'))===j}catch{safeOk=false}}
+const safeSoon=()=>{clearTimeout(safeT);safeT=setTimeout(safeSave,400)};
+async function safeStart(){const at=S.rev||0;
+  try{const j=JSON.parse(await safeDo('readonly',s=>s.get('now'))||'null');if(j?.v===1&&j.profile&&(S.rev||0)===at&&(!S.profile||(j.rev||0)>at)){S={...blank(),...j};syncMeals();ready=true;save();paintSkin();draw();toast('Your data was restored from the second copy')}}catch{}
+  ready=true;try{if(S.profile&&!await navigator.storage?.persisted?.())await navigator.storage?.persist?.()}catch{}
+  await safeSave()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&safeT)safeSave()});addEventListener('pagehide',()=>{if(safeT)safeSave()});
 /* ---------- barcode ---------- */
 let cam,loop,track;
 ZXingWASM.prepareZXingModule({overrides:{locateFile:(p,x)=>p.endsWith('.wasm')?new URL('zxing_reader.wasm',location.href).href:x+p}});
@@ -850,6 +862,6 @@ document.addEventListener('focusin',e=>{if(['g','qk','wv'].includes(e.target.id)
 document.addEventListener('change',async e=>{const t=e.target;if(t.id==='cmain'||t.id==='cback'){draw();return}if(t.dataset.tick){t.checked?S.prep.tick[t.dataset.tick]=1:delete S.prep.tick[t.dataset.tick];save();return}if(t.classList.contains('lp')&&t.files[0]){scanLabel(t.files[0]);return}if(t.id==='photo'&&t.files[0])photo(t.files[0]);if(t.id==='restore'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text());if(j.v!==1||!j.profile||!j.log)throw 0;const o=S;S={...blank(),...j};syncMeals();save();paintSkin();draw();toast('Backup restored',()=>{S=o;syncMeals();paintSkin()})}catch{toast('That is not a Shelf backup file')}t.value=''}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(cam){stopCam();close()}}else if(today()!==seen){if(day===seen)day=today();seen=today();if(!sh.open)draw()}});
 addEventListener('resize',()=>{if(tab==='progress'&&S.profile)chart()});
-paintSkin();draw();loadShots();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+paintSkin();draw();loadShots();safeStart();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 </script></body></html>
