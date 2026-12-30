@@ -1,4 +1,4 @@
-const V='shelf-25',SHELL=['./','index.html','manifest.webmanifest','icon-tally.png','zxing_reader.wasm'];
+const V='shelf-26',SHELL=['./','index.html','manifest.webmanifest','icon-tally.png','zxing_reader.wasm'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('shelf-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
