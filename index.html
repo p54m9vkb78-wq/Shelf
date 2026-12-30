@@ -25,7 +25,7 @@ label{display:block;font-size:15px;font-weight:700}label input,label select{font
 .grid,.mv{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}.mv{grid-template-columns:1fr 1fr 1fr;align-items:end}.mv button,.two button,.btn,.unit button,.seg button,.chips button,#bf button{border:2px solid var(--ink);height:50px;font-weight:700;font-size:16px;padding:0 10px;display:grid;place-items:center;text-align:center}
 [aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}
 .main{display:flex;width:100%;min-height:58px;background:var(--y);color:var(--k);font-weight:700;font-size:19px;align-items:center;justify-content:center;gap:10px;margin:12px 0}
-.tempt{display:flex;align-items:center;width:calc(100% + 40px);margin:-8px -20px 0;padding:0 20px;min-height:52px;background:var(--soft);font-weight:700;text-align:left}.tempt span{flex:1}.tempt svg{width:18px}.row[aria-current]{background:var(--y);color:#141414;margin-inline:-20px;padding-inline:20px;width:calc(100% + 40px)}.row[aria-current] small{color:#141414}section>h3:first-child{margin-top:0}.tips li{margin:10px 0}.seg.three{grid-template-columns:repeat(3,1fr)}.two button:disabled{opacity:.4}.main:disabled{opacity:.5}.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.shots img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:var(--soft)}.shots span{font-size:14px;display:block;text-align:left;margin-top:4px}.full{width:100%;max-height:58dvh;object-fit:contain;display:block;background:#000;margin-bottom:12px}.body{position:relative;background:#000;height:min(56dvh,calc((100vw - 40px)*4/3));aspect-ratio:3/4;margin:0 auto 10px;overflow:hidden}.body video,.body img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.body img{opacity:.38}.mir video,.mir img{transform:scaleX(-1)}#cd{position:absolute;inset:0;display:grid;place-items:center;font:800 170px BC,Impact,sans-serif;color:#ffd400}.tri{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}.lab{margin:0 0 12px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:12px 0}.btn{cursor:pointer}
+.tempt{display:flex;align-items:center;width:calc(100% + 40px);margin:-8px -20px 0;padding:0 20px;min-height:52px;background:var(--soft);font-weight:700;text-align:left}.tempt span{flex:1}.tempt svg{width:18px}.row[aria-current]{background:var(--y);color:#141414;margin-inline:-20px;padding-inline:20px;width:calc(100% + 40px)}.row[aria-current] small{color:#141414}section>h3:first-child{margin-top:0}a.main{text-decoration:none}.ask{padding-left:22px}.ask li{margin:0 0 20px}textarea{width:100%;font:16px/1.4 B,sans-serif;border:2px solid var(--ink);border-radius:0;background:var(--bg);color:inherit;padding:10px;display:block}.miss{border:0;border-top:2px solid var(--ink);margin-top:16px}.miss h3{color:var(--ink);font-size:17px}a.btn{color:inherit;text-decoration:none}.tips li{margin:10px 0}.seg.three{grid-template-columns:repeat(3,1fr)}.two button:disabled{opacity:.4}.main:disabled{opacity:.5}.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.shots img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:var(--soft)}.shots span{font-size:14px;display:block;text-align:left;margin-top:4px}.full{width:100%;max-height:58dvh;object-fit:contain;display:block;background:#000;margin-bottom:12px}.body{position:relative;background:#000;height:min(56dvh,calc((100vw - 40px)*4/3));aspect-ratio:3/4;margin:0 auto 10px;overflow:hidden}.body video,.body img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.body img{opacity:.38}.mir video,.mir img{transform:scaleX(-1)}#cd{position:absolute;inset:0;display:grid;place-items:center;font:800 170px BC,Impact,sans-serif;color:#ffd400}.tri{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}.lab{margin:0 0 12px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:12px 0}.btn{cursor:pointer}
 .wk{display:grid;grid-template-columns:1fr 1fr;gap:16px}.wk b{display:block;font:800 36px/1 BC,Impact,sans-serif}.wk span{color:var(--mut);font-size:15px}
 ol{padding-left:22px;margin:6px 0}li{margin:8px 0}p{margin:8px 0}.tip{background:var(--soft);margin-inline:-20px;padding-inline:20px}
 .seg.two2{grid-template-columns:1fr 1fr}summary{min-height:44px;display:flex;align-items:center;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}ul{padding-left:22px;margin:0}.run{display:grid;grid-template-columns:104px 1fr;padding:9px 0}.run+.run{border-top:1px solid var(--ln)}.run b{font:800 23px/1.1 BC,Impact,sans-serif}.tick{display:flex;align-items:center;gap:12px;min-height:48px;font-size:17px;font-weight:400;border-bottom:1px solid var(--ln)}.tick span{flex:1}.tick b{font-size:15px;text-align:right;max-width:45%}.tick input{width:24px;height:24px;flex:none;margin:0;padding:0}.tick input:checked{background:var(--ink)}.tick:not(.opt):has(:checked) span{text-decoration:line-through;color:var(--mut)}
@@ -155,7 +155,9 @@ Chicken parma|215|16|11|12|350|parma, no chips
 Fried rice|170|5|25|5.5|250|serve
 Sushi hand roll|155|5.5|26|3|110|roll
 Butter chicken, sauce and meat|150|10|5|10|300|serve
-Pad thai|175|8|22|6|350|serve`.split('\n').map((l,i)=>{const a=l.split('|');return{id:'b'+i,name:a[0],k:+a[1],p:+a[2],c:+a[3],f:+a[4],serve:+a[5],sn:a[6],src:'base'}});
+Pad thai|175|8|22|6|350|serve
+Fitmilk Light, Rokeby (Fit milk)|43.5|5|2.5|1.5|250|glass
+Fitmilk Full Cream, Rokeby (Fit milk)|64.3|5|2.5|3.9|250|glass`.split('\n').map((l,i)=>{const a=l.split('|');return{id:'b'+i,name:a[0],k:+a[1],p:+a[2],c:+a[3],f:+a[4],serve:+a[5],sn:a[6],src:'base'}});
 
 // Whole batch makes 5 boxes. [shop aisle, item, grams, what to buy, Cal, protein, carbs, fat per 100 g raw]
 const PREP=[
@@ -399,7 +401,7 @@ function results(q){
   const ms=S.meals.filter(hit);if(ms.length)h+=`<h3>Your meals</h3>`+ms.map(m=>{const s=sum(m.items);return `<div class="mealrow"><button class="row" data-a="usemeal" data-id="${m.id}"><span>${esc(m.name)}<small>${m.items.length} items, ${r0(s.p)} g protein</small></span><b>${r0(s.k)}</b></button><button class="del" data-a="delmeal" data-id="${m.id}" aria-label="Delete ${esc(m.name)}">${ic('x')}</button></div>`}).join('');
   const a=mine.filter(hit).slice(0,q?20:15);if(a.length)h+=`<h3>${q?'Your foods':'Recent'}</h3>`+a.map(frow).join('');
   if(q){const ids=new Set(mine.map(f=>f.id)),b=BASE.filter(f=>!ids.has(f.id)&&hit(f)).slice(0,25);if(b.length)h+=`<h3>Everyday foods, typical values</h3>`+b.map(frow).join('');
-   h+=`<p class="note">${h?'Packaged product not here?':'No match.'} Scan its barcode or photograph its label.</p>`}
+   h+=`<section class="miss"><h3>${h?'Not the one?':`No "${esc(q)}" saved yet`}</h3><button class="main" data-a="ask">Ask Claude to find it</button><p>Got the pack? Scan the barcode or photograph the label.</p><button class="link" data-a="custom">Type it in instead</button></section>`}
   else if(!a.length)h+=`<p class="note">Try "chicken", "rice" or "flat white". Anything you log shows here next time.</p>`;
   $('#res').innerHTML=h}
 const find=id=>S.foods[id]||BASE.find(f=>f.id===id)||ctx.tmp?.[id];
@@ -428,6 +430,15 @@ function saveCustom(){const o=ctx.edit||{},n=$('#cname').value.trim(),e=num($('#
   if(er){$('#cerr').textContent=er;return}
   const base=o.src==='base';const F={...o,label:undefined,id:(!base&&o.id)||(o.code?'c'+o.code:'m'+uid()),name:n||'Food from label',k,p,c,f,serve:num($('#cs').value)||100,sn:base?o.sn:o.sn||'',src:'mine'};
   F.last=Date.now();S.foods[F.id]=F;save();vPortion(F,ctx.e)}
+// Free hand-off: Claude opens with the question written, the answer comes back by paste
+const askText=q=>`Find the nutrition information for this food, as sold in Australia: "${q}". Search the web and use the maker's or a supermarket's panel. If there are a few common versions, give up to 4. If you can't find a real panel, say so instead of guessing.\n\nReply with one line per version, in a code block, exactly like this, all values per 100 g or 100 ml, energy in kJ, serve size in g or ml:\nSHELF | product name | energy kJ | protein | carbs | fat | serve size\n\nThen say where the numbers came from.`;
+function vAsk(q){ctx={...ctx,q};const t=askText(q);open('Ask Claude',`<ol class="ask"><li><a class="main" id="askgo" href="https://claude.ai/new?q=${encodeURIComponent(t)}" target="_blank" rel="noopener">Ask about ${esc(q)}</a><p class="note">The question is copied too. If Claude opens empty, paste it in, then send.</p></li><li><p>Copy the answer, come back here and paste it.</p><textarea id="ans" rows="4" placeholder="SHELF | ..." aria-label="Claude's answer"></textarea><p class="err" id="aerr" role="alert"></p><div class="two"><button data-a="pasteans">Paste</button><button data-a="readans">Use answer</button></div></li></ol>`)}
+function parseAns(t){return[...String(t).matchAll(/SHELF\s*\|([^\n]+)/gi)].map((m,i)=>{const a=m[1].split('|').map(x=>x.trim()),n=a.slice(1,6).map(x=>/\d/.test(x)?num(x.replace(/[^\d.,]/g,'')):NaN);
+  if(a.length<5||!a[0]||/product name/i.test(a[0])||n.slice(0,4).some(x=>!isFinite(x))||n[0]>3900||n[1]+n[2]+n[3]>105)return;
+  return{id:'a'+uid()+i,name:a[0].slice(0,80),k:n[0]/4.184,p:n[1],c:n[2],f:n[3],serve:n[4]>0?n[4]:100,sn:'',src:'claude'}}).filter(Boolean)}
+function useAns(){const L=parseAns($('#ans').value);if(!L.length){$('#aerr').textContent='No SHELF line in there. Copy the whole answer, or ask Claude for the SHELF format.';return}
+  if(L.length===1){vCustom(L[0],'From Claude. Have a quick look before you save it.');return}
+  ctx.tmp=Object.fromEntries(L.map(f=>[f.id,f]));open('Which one?',L.map(f=>`<button class="row" data-a="ansone" data-id="${f.id}"><span>${esc(f.name)}<small>per 100: ${r1(f.p)} g protein, ${r1(f.c)} g carbs, ${r1(f.f)} g fat</small></span><b>${r0(f.k)}</b></button>`).join(''))}
 function vQuick(e){ctx={...ctx,e,q:1,m:e?e.m:ctx.m};open(e?'Edit':'Just calories',`<form id="qf" novalidate><div class="grid">${fld('qk','Calories',e?Math.round(e.k):'','numeric')}${fld('qp','Protein, g (optional)',e?Math.round(e.p):'','decimal')}</div>${fld('qn','What was it? (optional)',e?esc(e.name):'','text')}${seg()}<p class="err" id="qerr" role="alert"></p><button class="main">${e?'Save':'Add'}</button>${e?'<div class="two"><button type="button" data-a="remove">Remove</button></div>':''}</form>`,'#qk')}
 
 /* ---------- nutrition label reader (runs on the phone, photo never leaves it) ---------- */
@@ -486,7 +497,7 @@ function readLabel(rows){
   const guess=!serve&&!!(E?.s&&!E.h);
   return{k:best.e!=null?best.e/4.184:null,p:best.p,c:best.c,f:best.f,serve,n,ok:n===4&&(best.g===4||(!serve&&best.s<.02))&&Math.abs(t-best.e)<=Math.max(45,best.e*.14),guess,s:best.s-n}}
 async function scanLabel(file){
-  const keep=ctx,code=ctx.edit?.code||ctx.f?.code,name=$('#cname')?.value.trim()||ctx.edit?.name||'';
+  const keep=ctx,code=ctx.edit?.code||ctx.f?.code,name=$('#cname')?.value.trim()||ctx.edit?.name||$('#q')?.value.trim()||'';
   open('Reading the label',`<div class="wait"></div><p id="ls">Getting the photo ready</p><p class="note">The first time takes a bit longer while the reader downloads (about 7 MB). After that it works offline.</p>`);const T=$('#shb').firstChild,here=()=>T.isConnected&&sh.open;
   try{const img=await cleanPhoto(file),w=await getOcr();if(!here())return;$('#ls').textContent='Reading the numbers';let best;
     for(const psm of['6','4','11']){await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});const{data}=await w.recognize(img,{},{text:true,blocks:true});if(!here())return;
@@ -578,6 +589,8 @@ async function lookup(raw){let code=String(raw).replace(/\D/g,'');if(code.length
 
 /* ---------- actions ---------- */
 const A={
+ ask:()=>vAsk($('#q').value.trim()),readans:()=>useAns(),ansone:b=>vCustom(ctx.tmp[b.dataset.id],'From Claude. Have a quick look before you save it.'),
+ pasteans:async()=>{try{$('#ans').value=await navigator.clipboard.readText();useAns()}catch{$('#ans').focus();$('#aerr').textContent='Press and hold the box, then tap Paste.'}},
  tips:()=>vTips(),
   swap:b=>vSwap(b.dataset.m),
  choose:b=>{let[l,d]=picks().map(r=>r.id);const id=b.dataset.id,L=ctx.sw==='Lunch';if(L){if(id===d)d=l;l=id}else{if(id===l)l=d;d=id}const u=setPicks(l,d);close();toast(`${ctx.sw}: ${boxOf(id).name}`,u)},
@@ -602,7 +615,7 @@ const A={
  torch:async b=>{const on=b.getAttribute('aria-pressed')!=='true';try{await track?.applyConstraints({advanced:[{torch:on}]});b.setAttribute('aria-pressed',on)}catch{b.hidden=true}},
  backup:async()=>{const f=new File([JSON.stringify(S)],`shelf-backup-${today()}.json`,{type:'application/json'});if(isIOS&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch{}}else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}}
 };
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;draw();scrollTo(0,0);return}const b=e.target.closest('[data-a]');if(b&&!b.disabled)(A[b.dataset.a]||PA[b.dataset.a])?.(b)});
+document.addEventListener('click',e=>{if(e.target.closest('#askgo'))navigator.clipboard?.writeText(askText(ctx.q)).catch(()=>{});const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;draw();scrollTo(0,0);return}const b=e.target.closest('[data-a]');if(b&&!b.disabled)(A[b.dataset.a]||PA[b.dataset.a])?.(b)});
 document.addEventListener('submit',e=>{e.preventDefault();({pf:saveProfile,cf:saveCustom,bf:()=>lookup($('#bc').value),
  qf:()=>{const k=num($('#qk').value);if(k<=0||k>10000){$('#qerr').textContent='Enter the calories.';return}const v={name:$('#qn').value.trim()||'Quick add',m:ctx.m,k,p:num($('#qp').value)};
   if(ctx.e)Object.assign(list(day).find(x=>x.id===ctx.e.id)||{},v);else put({...v,c:0,f:0});save();close();tab='today';draw();toast(ctx.e?'Saved':'Added')},
