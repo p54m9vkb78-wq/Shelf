@@ -485,7 +485,7 @@ function vProgress(){
   <p class="eaten">${P.pace<0?`${last>P.start?r1(last-P.start)+' kg up, ':''}${last<P.goal?r1(P.goal-last)+' kg to go':'Goal reached'}`:!P.pace?'Holding steady':`${lost>0?r1(lost)+' kg down, ':''}${last>P.goal?r1(last-P.goal)+' kg to go':'Goal reached. Time to hold steady'}`}</p></header>
   <main><button class="main" data-a="weigh">Log weight</button><button class="btn wide pgb" data-a="tune">Change goal or exercise</button>
   <section><svg id="ch" height="220" role="img" aria-label="Weight over time against the goal line"></svg><p class="note">${ks.length?'Dots are weigh-ins, the thick line is your trend, the thin line is the planned pace.':'Your trend shows here after the first few weigh-ins. Same time each morning works best.'}</p></section>
-  ${weekBars()}${waistCard()}${photoCard()}<section class="cal">${card}</section>
+  ${weekBars()}${waistCard()}${photoCard()}${S.nocal?'':`<section class="cal">${card}</section>`}
   <section><h2>This week</h2><div class="wk"><div><b>${kn?r0(kc/kn):'0'}</b><span>average Cal</span></div><div><b>${sn?r0(st/sn):'0'}</b><span>average steps</span></div><div><b>${g} of ${P.gym}</b><span>${esc(exName(P)==='Workout'?'workouts':exName(P).toLowerCase())}</span></div><div><b>${r1(rn)}</b><span>km run</span></div></div></section>
   ${ks.length?`<section><h2>Weigh-ins</h2>${ks.slice(-8).reverse().map(k=>`<button class="row" data-a="weigh" data-d="${k}"><span>${nice(k)}</span><b>${r1(S.weight[k])} kg</b></button>`).join('')}</section>`:''}</main>`;
 }
@@ -533,7 +533,8 @@ function vPlan(){
    <div class="row"><span>Day to day living</span><b>${r0(T.base)}</b></div><div class="row"><span>${r0(P.steps)} steps</span><b>${r0(T.steps)}</b></div>
    <div class="row"><span>${esc(exText(P))} a week, averaged<small>Scaled to your weight</small></span><b>${r0(T.gym)}</b></div><div class="row"><span>${P.run} km running a week<small>Half counted, since runs are steps too</small></span><b>${r0(T.run)}</b></div>
    <div class="row tot"><span>Estimated burn</span><b>${r0(T.burn)}</b></div>
-   ${P.pace?(rate>=.1?`<p>Eating ${r0(T.k)} aims for about ${r1(rate*10)/10<.1?'0.1':(Math.round(rate*20)/20)} kg a week${P.pace<0?' gained':''}, reaching ${P.goal} kg around <b>${nice(end,{month:'long',year:'numeric'})}</b>. Dropping faster than 1 kg a week after the first fortnight, or training feels flat? Eat 150 to 200 more. Formulas can miss by a few hundred calories, which is what the calibration on the Progress tab fixes.</p>`:'<p>At this target you would hold steady, not lose. Move more, or ask a dietitian for a plan that suits you.</p>'):''}`,'sumi')}
+   ${P.pace?(rate>=.1?`<p>Eating ${r0(T.k)} aims for about ${r1(rate*10)/10<.1?'0.1':(Math.round(rate*20)/20)} kg a week${P.pace<0?' gained':''}, reaching ${P.goal} kg around <b>${nice(end,{month:'long',year:'numeric'})}</b>. Dropping faster than 1 kg a week after the first fortnight, or training feels flat? Eat 150 to 200 more. Formulas can miss by a few hundred calories${S.nocal?'':', which is what the calibration on the Progress tab fixes'}.</p>`:'<p>At this target you would hold steady, not lose. Move more, or ask a dietitian for a plan that suits you.</p>'):''}`,'sumi')}
+  ${swit('calset','Calibration','Suggests a new target from your results',!S.nocal,'pie')}
   ${golink('talk','Ask about my day','Ideas based on what you have eaten','','say')}
   ${golink('tips','Staying on track','Tips that fit you','','flag')}</section>
   <h3 class="gh">Your data</h3><section class="grp">${acc('data','Backup and restore',S.backed?`Last saved ${nice(S.backed)}`:'<b>No backup yet</b>',`<p>Saved the moment you log it, with a second copy on this phone. ${S.backed?`Last backup file: <b>${nice(S.backed)}</b>.`:'<b>No backup file yet.</b>'} That file is your only protection if you lose the phone or delete Tally, so keep it in iCloud Drive or email it to yourself. Progress photos are saved separately, from the Progress tab.</p><div class="two"><button data-a="backup">Save backup</button><label class="btn">Restore<input type="file" id="restore" accept=".json,application/json" hidden></label></div>`,'save')}</section>
@@ -1392,6 +1393,7 @@ const A={
  day:b=>{day=shift(day,+b.dataset.n);if(day>today())day=today();draw()},add:b=>{rxPick=false;tray=[];vAdd(b.dataset.m)},addnow:()=>{rxPick=false;if(tab!=='today')day=today();tray=[];vAdd()},close:()=>{if(rxPick&&S.rx){rxPick=false;vRecipe()}else close()},scan:()=>vScan(),
  edit:b=>{const e=list(day).find(x=>x.id===b.dataset.id);if(!e)return;ctx={};e.per?vPortion({...(S.foods[e.food]||{}),id:e.food,name:e.name,...e.per},e):vQuick(e)},
  untray:()=>{const t=tray.pop();if(t)drop(...t);save();draw();trayDraw()},
+ calset:()=>{const o=S.nocal;S.nocal=o?0:1;save();draw();toast(o?'Calibration is on':'Calibration is off. Your target stays put',()=>S.nocal=o)},
  day0:()=>{day=today();draw();scrollTo(0,0)},
  skipday:()=>{const d=day,o=S.skip?.[d];const K={...(S.skip||{})};o?delete K[d]:K[d]=1;S.skip=K;save();draw();toast(o?'Counting this day again':'Left out of your averages and calibration',()=>{const K={...S.skip};o?K[d]=1:delete K[d];S.skip=K})},
  plev:b=>{const l=LEVELS[b.dataset.i];$('#psteps').value=l[2];$('#pgym').value=l[3];$('#prun').value=l[4];b.parentNode.querySelectorAll('button').forEach(x=>x===b?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'))},
@@ -1433,6 +1435,6 @@ addEventListener('resize',()=>{if(tab==='progress'&&S.profile)chart()});
 paintSkin();draw();loadShots();safeStart();setTimeout(()=>S.profile&&loadDb(),2500);// Looks for a new version on opening and whenever you come back, then offers it
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')){const sw=navigator.serviceWorker;let had=!!sw.controller,at=Date.now();
   sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-at>6e4){at=Date.now();r.update().catch(()=>{})}})).catch(()=>{});
-  sw.addEventListener('controllerchange',async()=>{if(!had){had=true;return}try{if((await(await fetch('sw.js',{cache:'no-store'})).text()).includes("'shelf-36'"))return}catch{}if($('#upd'))return;const b=document.createElement('button');b.id='upd';b.textContent='New version ready. Tap to update';b.onclick=()=>location.reload();document.body.append(b)})}
+  sw.addEventListener('controllerchange',async()=>{if(!had){had=true;return}try{if((await(await fetch('sw.js',{cache:'no-store'})).text()).includes("'shelf-37'"))return}catch{}if($('#upd'))return;const b=document.createElement('button');b.id='upd';b.textContent='New version ready. Tap to update';b.onclick=()=>location.reload();document.body.append(b)})}
 
 </script></body></html>
