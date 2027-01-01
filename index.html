@@ -1514,20 +1514,19 @@ let cam,loop,track,live=false;
 ZXingWASM.prepareZXingModule({overrides:{locateFile:(p,x)=>p.endsWith('.wasm')?new URL('zxing_reader.wasm',location.href).href:x+p}});
 const decode=im=>ZXingWASM.readBarcodes(im,{formats:['EAN13','EAN8','UPCA'],tryHarder:true,maxNumberOfSymbols:1}).then(r=>r.find(x=>x.isValid)?.text);
 function stopCam(){if(cam&&live){live=false;parkCam();return}live=false;clearTimeout(loop);loop=0;cam?.getTracks().forEach(t=>t.stop());cam=track=null}
-// iPhones ask for the live camera each time a home screen app opens and can't save the answer, so nothing asks until
-// you pick live. Once allowed it stays ready for the next scan, and if the phone never asked at all, always start live
-let camOk=false,spare,spareT,asked=false;
+// Straight to live: even with the iPhone's question that is fewer taps than a photo. iPhones can't save the answer for a
+// home screen app, so the camera stays ready between scans to be asked once at most, and the tip shows if it does ask
+let spare,spareT,asked=false;
 const camKey='shelf.cam',camFree=()=>{try{return localStorage.getItem(camKey)==='1'}catch{return false}},setFree=y=>{try{y?localStorage.setItem(camKey,'1'):localStorage.removeItem(camKey)}catch{}};
 function dropCam(){clearTimeout(spareT);spare?.getTracks().forEach(t=>t.stop());spare=null}
 function parkCam(){if(!cam)return;clearTimeout(loop);loop=0;dropCam();spare=cam;cam=track=null;spare.getTracks().forEach(t=>t.enabled=false);spareT=setTimeout(dropCam,120000)}
 async function getCam(){if(spare&&spare.getVideoTracks()[0]?.readyState==='live'){const s=spare;clearTimeout(spareT);spare=null;s.getTracks().forEach(t=>t.enabled=true);return s}
-  dropCam();const t0=Date.now(),first=!asked;asked=true;try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});camOk=true;if(first)setFree(Date.now()-t0<700);return s}catch(e){camOk=false;if(e.name==='NotAllowedError')setFree(false);throw e}}
+  dropCam();const t0=Date.now(),first=!asked;asked=true;try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});if(first)setFree(Date.now()-t0<700);return s}catch(e){if(e.name==='NotAllowedError')setFree(false);throw e}}
 const numForm='<form id="bf"><label>Or type the number<input id="bc" inputmode="numeric" autocomplete="off" placeholder="9300652010374"></label><button>Find</button></form>';
-function vScan(){ctx={m:ctx.m||nowMeal()};if(camOk||camFree()){vLive();return}
-  open('Scan barcode',`<button class="main" data-a="live">Live scanner</button><p class="note">Just point it. Your phone may ask to use the camera.</p>${bcIn('Take a photo','btn wide')}<p class="note">Never asks for anything.</p>${numForm}<details class="help"><summary>Stop my iPhone asking</summary><p>In your iPhone's Settings, open Apps, Safari, Camera and choose Allow. Live scanning should then open by itself. It also lets every website in Safari use the camera without asking, so leave it if you don't want that.</p></details>`)}
-async function vLive(){ctx={m:ctx.m||nowMeal()};open('Scan barcode',`<div class="cam"><video id="v" playsinline muted autoplay></video><i></i><p id="cs1">Starting camera</p><button data-a="torch" id="torch" hidden>Torch</button></div>
+async function vScan(){ctx={m:ctx.m||nowMeal()};open('Scan barcode',`<div class="cam"><video id="v" playsinline muted autoplay></video><i></i><p id="cs1">Starting camera</p><button data-a="torch" id="torch" hidden>Torch</button></div>
  ${numForm}
- <label class="btn">Use a photo instead<input type="file" id="photo" accept="image/*" hidden></label>`);
+ <label class="btn">Use a photo instead<input type="file" id="photo" accept="image/*" hidden></label>
+ ${camFree()?'':`<details class="help"><summary>Stop my iPhone asking</summary><p>In your iPhone's Settings, open Apps, Safari, Camera and choose Allow. That should stop the question for good. It also lets every website in Safari use the camera without asking, so leave it if you don't want that.</p></details>`}`);
   const v=$('#v');try{const st=await getCam();
    if(!document.body.contains(v)||!sh.open){st.getTracks().forEach(t=>t.stop());return}cam=st;live=true;v.srcObject=st;await v.play();track=st.getVideoTracks()[0];if(track.getCapabilities?.().torch)$('#torch').hidden=false;
    $('#cs1').textContent='Hold the barcode inside the frame';const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
@@ -1563,7 +1562,7 @@ const A={
  gomeals:()=>{tab='prep';pv='week';draw();scrollTo(0,0)},hint:()=>{S.hint=1;save();draw();toast('Hidden',()=>S.hint=0)},pv:b=>{pv=b.dataset.v;draw();scrollTo(0,0)},
  untick:()=>{const o=S.prep.tick;S.prep.tick={};save();draw();toast('List cleared',()=>S.prep.tick=o)},
  box:b=>{const r=planned().find(x=>x.r.id===b.dataset.id)?.r||share(boxOf(b.dataset.id));if(b.dataset.m)day=today();const d=day;put({name:r.name,m:(b.dataset.m?role(b.dataset.m)||nowMeal():ctx.m),...r.s});const id=list(d).at(-1).id;save();close();tab='today';draw();scrollTo(0,0);toast(`${r.name} added`,()=>drop(d,id))},
- day:b=>{day=shift(day,+b.dataset.n);if(day>today())day=today();draw()},add:b=>{rxPick=false;tray=[];vAdd(b.dataset.m)},addnow:()=>{rxPick=false;if(tab!=='today')day=today();tray=[];vAdd()},close:()=>{if(rxPick&&S.rx){rxPick=false;vRecipe()}else close()},scan:()=>vScan(),live:()=>vLive(),
+ day:b=>{day=shift(day,+b.dataset.n);if(day>today())day=today();draw()},add:b=>{rxPick=false;tray=[];vAdd(b.dataset.m)},addnow:()=>{rxPick=false;if(tab!=='today')day=today();tray=[];vAdd()},close:()=>{if(rxPick&&S.rx){rxPick=false;vRecipe()}else close()},scan:()=>vScan(),
  edit:b=>{const e=list(day).find(x=>x.id===b.dataset.id);if(!e)return;ctx={};e.per?vPortion({...(S.foods[e.food]||{}),id:e.food,name:e.name,...e.per,...(e.u?{u:e.u}:{})},e):vQuick(e)},
  untray:()=>{if(rxPick&&S.rx){if(rxN){S.rx.items.pop();rxN--;save();trayDraw()}return}const t=tray.pop();if(t)drop(...t);save();draw();trayDraw()},
  calset:()=>{const o=S.nocal;S.nocal=o?0:1;save();draw();toast(o?'Calibration is on':'Calibration is off. Your target stays put',()=>S.nocal=o)},
@@ -1610,6 +1609,6 @@ addEventListener('resize',()=>{if(tab==='progress'&&S.profile)chart()});
 paintSkin();draw();loadShots();safeStart();setTimeout(()=>S.profile&&loadDb(),2500);// Looks for a new version on opening and whenever you come back, then offers it
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')){const sw=navigator.serviceWorker;let had=!!sw.controller,at=Date.now();
   sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-at>6e4){at=Date.now();r.update().catch(()=>{})}})).catch(()=>{});
-  sw.addEventListener('controllerchange',async()=>{if(!had){had=true;return}try{if((await(await fetch('sw.js',{cache:'no-store'})).text()).includes("'shelf-45'"))return}catch{}if($('#upd'))return;const b=document.createElement('button');b.id='upd';b.textContent='New version ready. Tap to update';b.onclick=()=>location.reload();document.body.append(b)})}
+  sw.addEventListener('controllerchange',async()=>{if(!had){had=true;return}try{if((await(await fetch('sw.js',{cache:'no-store'})).text()).includes("'shelf-46'"))return}catch{}if($('#upd'))return;const b=document.createElement('button');b.id='upd';b.textContent='New version ready. Tap to update';b.onclick=()=>location.reload();document.body.append(b)})}
 
 </script></body></html>
