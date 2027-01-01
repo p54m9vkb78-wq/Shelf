@@ -631,7 +631,7 @@ function vPlan(){
    <div class="row"><span>Day to day living</span><b>${r0(T.base)}</b></div><div class="row"><span>${r0(P.steps)} steps</span><b>${r0(T.steps)}</b></div>
    <div class="row"><span>${esc(exText(P))} a week, averaged<small>Scaled to your weight</small></span><b>${r0(T.gym)}</b></div><div class="row"><span>${P.run} km running a week<small>Half counted, since runs are steps too</small></span><b>${r0(T.run)}</b></div>
    <div class="row tot"><span>Estimated burn</span><b>${r0(T.burn)}</b></div>
-   ${P.pace?(rate>=.1?`<p>Eating ${r0(T.k)} aims for about ${r1(rate*10)/10<.1?'0.1':(Math.round(rate*20)/20)} kg a week${P.pace<0?' gained':''}, reaching ${P.goal} kg around <b>${nice(end,{month:'long',year:'numeric'})}</b>. Dropping faster than 1 kg a week after the first fortnight, or training feels flat? Eat 150 to 200 more. Formulas can miss by a few hundred calories${S.nocal?'':', which is what the calibration on the Progress tab fixes'}.</p>`:'<p>At this target you would hold steady, not lose. Move more, or ask a dietitian for a plan that suits you.</p>'):''}`,'sumi')}
+   ${P.pace?(rate>=.1?`<p>Eating ${r0(T.k)} aims for about ${r1(rate*10)/10<.1?'0.1':(Math.round(rate*20)/20)} kg a week${P.pace<0?' gained':''}, reaching ${P.goal} kg around <b>${nice(end,{month:'long',year:'numeric'})}</b>. Dropping faster than ${P.pace>.85?'1.25':'1'} kg a week after the first fortnight, or training feels flat? Eat 150 to 200 more. Formulas can miss by a few hundred calories${S.nocal?'':', which is what the calibration on the Progress tab fixes'}.</p>`:'<p>At this target you would hold steady, not lose. Move more, or ask a dietitian for a plan that suits you.</p>'):''}`,'sumi')}
   ${swit('calset','Calibration','Suggests a new target from your results',!S.nocal,'pie')}
   ${golink('talk','Ask about my day','Ideas based on what you have eaten','','say')}
   ${golink('tips','Staying on track','Tips that fit you','','flag')}</section>
@@ -640,7 +640,7 @@ function vPlan(){
 }
 const fld=(id,l,v,m='decimal',ph='')=>`<label>${l}<input id="${id}" inputmode="${m}" value="${v??''}" placeholder="${ph}"></label>`;
 const sexF=P=>`<label>Sex<select id="psex">${P.sex?'':'<option value="">Choose</option>'}<option value="m" ${P.sex==='m'?'selected':''}>Male</option><option value="f" ${P.sex==='f'?'selected':''}>Female</option></select></label>`;
-const paceF=P=>`<label>Pace<select id="ppace">${[[.25,'0.25 kg a week'],[.5,'0.5 kg a week'],[.75,'0.75 kg a week'],[0,'Maintain'],...([.25,.5,.75,0].includes(P.pace)?[]:[[P.pace,Math.abs(P.pace)+(P.pace<0?' kg a week up':' kg a week')]])].map(([v,l])=>`<option value="${v}" ${P.pace===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
+const paceF=P=>`<label>Pace<select id="ppace">${[[.25,'0.25 kg a week'],[.5,'0.5 kg a week'],[.75,'0.75 kg a week'],[1,'1 kg a week'],[0,'Maintain'],...([.25,.5,.75,1,0].includes(P.pace)?[]:[[P.pace,Math.abs(P.pace)+(P.pace<0?' kg a week up':' kg a week')]])].map(([v,l])=>`<option value="${v}" ${P.pace===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
 const moveF=P=>fld('psteps','Steps a day',P.steps,'numeric')+fld('pgym','Workouts a week',P.gym,'numeric')+fld('prun','Running km a week',P.run);
 const kindOpts=t=>KINDS.map(k=>`<option value="${k[0]}" ${k[0]===t?'selected':''}>${k[1]}</option>`).join('');
 function form(P,first){const end=`<p class="err" id="perr" role="alert"></p><button class="main">${first?'Build my plan':'Save changes'}</button></form>`;
@@ -659,7 +659,7 @@ const checkP=n=>{
   if(!n.sex)e='Choose male or female. The formula needs one or the other.';else if(!n.age)e='Add your age so the numbers are right.';else if(n.age<18)e='This calculator is only set up for adults.';
   else if(n.height<120||n.height>230)e='Check your height.';else if(n.weight<35||n.weight>300)e='Check your weight.';
   else if(!n.goal)e='Add a goal weight.';else if(bmi<18.5)e='That goal is below the healthy range for your height. Pick '+Math.ceil(18.5*(n.height/100)**2)+' kg or more.';
-  else if(n.pace>n.weight*.01)e='That pace is too fast for your weight. Pick a slower one.';
+  else if(n.pace>n.weight*.0125+.001)e='That pace is too fast for your weight. Pick a slower one.';
   else if(n.pace>.25&&plan(n).raw<plan(n).floor)e=`That pace would put you under ${r0(plan(n).floor)} Cal, which is too low. Pick a slower one.`;
   else if(n.pace>0&&n.goal>=n.weight)e='Your goal is not below your current weight. Choose to hold steady, or change the goal.';else if(n.pace<0&&n.goal<=n.weight)e='To gain, your goal needs to be above your current weight.';
   else if(!(n.steps>=0&&n.steps<=60000&&n.gym>=0&&n.gym<=14&&n.run>=0&&n.run<=250))e='Check your steps, workouts and running numbers.';
@@ -1477,13 +1477,13 @@ const exRow=(x,i)=>`<div class="wo"><div class="stp"><span><b>${kind(x.t)[1]}</b
 const tnP=()=>{const o=S.profile,n={...o,weight:tn.weight,goal:tn.mode==='hold'?tn.weight:tn.goal,pace:tn.mode==='hold'?0:tn.mode==='gain'?-tn.pace:tn.pace,steps:tn.steps,gym:nEx(tn.ex),ex:tn.ex,run:tn.run,manual:null};
   // A target you set by hand, or that calibration worked out, moves by the same amount instead of being thrown away
   if(o.manual)n.manual=Math.max(plan(n).floor,Math.round((o.manual+plan(n).calc-plan({...o,manual:null}).calc)/10)*10);return n};
-const tnTop=()=>Math.max(.1,Math.min(1,Math.floor(tn.weight*.01*20)/20)),tnErr=n=>{if(tn.mode==='hold'){const bmi=n.weight/(n.height/100)**2;return n.weight<35||n.weight>300?'Check your weight.':bmi<17?'Holding at this weight is below the healthy range. Have a chat to your doctor first.':checkP({...n,goal:Math.max(n.goal,Math.ceil(18.5*(n.height/100)**2)),pace:0})}return checkP(n)};
+const tnTop=()=>Math.max(.1,Math.min(1,Math.floor(tn.weight*.0125*20+.001)/20)),tnErr=n=>{if(tn.mode==='hold'){const bmi=n.weight/(n.height/100)**2;return n.weight<35||n.weight>300?'Check your weight.':bmi<17?'Holding at this weight is below the healthy range. Have a chat to your doctor first.':checkP({...n,goal:Math.max(n.goal,Math.ceil(18.5*(n.height/100)**2)),pace:0})}return checkP(n)};
 function vTune(){const P=S.profile,ks=Object.keys(S.weight).sort(),last=ks.length?S.weight[ks.at(-1)]:P.weight;tn={mode:P.pace<0?'gain':P.pace?'lose':'hold',weight:last,goal:P.goal,pace:Math.abs(P.pace)||.5,steps:P.steps,ex:exOf(P).map(x=>({...x})),run:P.run,a:S.brk?.b>=today()?S.brk.a:'',b:S.brk?.b>=today()?S.brk.b:''};tnDraw()}
 function tnDraw(){const top=sh.open?sh.scrollTop:0,L=levelOf({...tn,gym:nEx(tn.ex)}),at=(l)=>plan({...tnP(),steps:l[2],gym:l[3],ex:lvEx(l),run:l[4],manual:S.profile.manual?Math.round((S.profile.manual+plan({...tnP(),steps:l[2],gym:l[3],ex:lvEx(l),run:l[4],manual:null}).calc-plan({...S.profile,manual:null}).calc)/10)*10:null}).k;
   open('Change my plan',`<div class="tot2 tn"><strong id="tk"></strong><span>Cal a day</span><p id="td"></p></div><p class="err" id="terr" role="alert"></p>
   <h3>What are you after?</h3><div class="seg three" role="group">${[['lose','Lose'],['hold','Hold steady'],['gain','Build']].map(([v,l])=>`<button data-a="tmode" data-v="${v}" aria-pressed="${tn.mode===v}">${l}</button>`).join('')}</div>
   <div class="grid">${fld('tw','Weight now, kg',tn.weight)}${tn.mode==='hold'?'':fld('tg','Goal, kg',tn.goal)}</div>
-  ${tn.mode==='hold'?'':`<label class="rng">How fast<b id="tpl"></b><input type="range" id="tp" min=".1" max="${tn.mode==='gain'?.4:tnTop()}" step=".05" value="${tn.pace}"></label><p class="note">${tn.mode==='gain'?'Slower means more of it is muscle.':'0.5 to 0.75 is a good pace for most people. Faster is harder to stick to.'}</p>`}
+  ${tn.mode==='hold'?'':`<label class="rng">How fast<b id="tpl"></b><input type="range" id="tp" min=".1" max="${tn.mode==='gain'?.4:tnTop()}" step=".05" value="${tn.pace}"></label><p class="note">${tn.mode==='gain'?'Slower means more of it is muscle.':'0.5 to 0.75 is a good pace for most people. Closer to 1 is harder to stick to and costs more muscle, so keep lifting and hit your protein.'}</p>`}
   <h3>How much do you move?</h3>${LEVELS.map((l,i)=>`<button class="row" data-a="tlev" data-i="${i}" ${l[0]===L?'aria-current="true"':''}><span>${l[0]}<small>${l[1]}</small></span><b>${r0(at(l))}</b></button>`).join('')}
   <h3>Workouts each week</h3>${tn.ex.map(exRow).join('')}<select id="exadd" aria-label="Add a workout"><option value="">${tn.ex.length?'Add another kind':'Add a workout'}</option>${KINDS.filter(k=>!tn.ex.some(x=>x.t===k[0])).map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('')}</select>
   <details class="acc fine" ${tn.open||window.__open?'open':''} id="tfine"><summary><span>Steps and running<small>${r0(tn.steps)} steps a day, ${r1(tn.run)} km a week</small></span>${ic('r')}</summary><div class="grid">${fld('ts','Steps a day',tn.steps,'numeric')}${fld('tr','Running km a week',tn.run)}</div></details>
@@ -1609,6 +1609,6 @@ addEventListener('resize',()=>{if(tab==='progress'&&S.profile)chart()});
 paintSkin();draw();loadShots();safeStart();setTimeout(()=>S.profile&&loadDb(),2500);// Looks for a new version on opening and whenever you come back, then offers it
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')){const sw=navigator.serviceWorker;let had=!!sw.controller,at=Date.now();
   sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-at>6e4){at=Date.now();r.update().catch(()=>{})}})).catch(()=>{});
-  sw.addEventListener('controllerchange',async()=>{if(!had){had=true;return}try{if((await(await fetch('sw.js',{cache:'no-store'})).text()).includes("'shelf-46'"))return}catch{}if($('#upd'))return;const b=document.createElement('button');b.id='upd';b.textContent='New version ready. Tap to update';b.onclick=()=>location.reload();document.body.append(b)})}
+  sw.addEventListener('controllerchange',async()=>{if(!had){had=true;return}try{if((await(await fetch('sw.js',{cache:'no-store'})).text()).includes("'shelf-47'"))return}catch{}if($('#upd'))return;const b=document.createElement('button');b.id='upd';b.textContent='New version ready. Tap to update';b.onclick=()=>location.reload();document.body.append(b)})}
 
 </script></body></html>
