@@ -46,7 +46,7 @@ dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:660px;max-heig
 .ticket{position:relative;padding-bottom:26px;background:radial-gradient(110% 80% at 100% 0,color-mix(in srgb,var(--y),#fff 42%),#0000 65%),radial-gradient(90% 70% at 0 100%,color-mix(in srgb,var(--y),#a020ff 16%),#0000 70%),var(--y)}
 .ticket::after{content:"";position:absolute;max-width:none;inset:calc(100% - 1px) 0 auto;height:11px;background:conic-gradient(from 135deg at top,color-mix(in srgb,var(--y),#a020ff 6%) 90deg,#0000 0) 50%/20px 11px repeat-x}
 main{padding:24px 16px 8px}main section{background:var(--card);border:0;border-radius:24px;padding:18px;margin:0 0 14px;box-shadow:0 1px 2px #0000000d,0 8px 24px #00000012}main section.meal{padding:12px 12px 12px 18px}main section.tip{margin-inline:0;background:var(--soft)}
-main>.main{margin:0 0 14px}.row+.row:not(.tot){border-top:2px dotted var(--ln)}.meal .row{padding-right:6px}.row .gs{color:var(--ink);opacity:.8}.gs svg{display:inline-block;width:13px;height:13px;margin-left:3px;vertical-align:-1px}dialog .gl .row{padding:10px 0}.meal .link{margin-right:18px}
+main>.main{margin:0 0 14px}.row+.row:not(.tot){border-top:2px dotted var(--ln)}.meal .row{padding-right:6px}.row .gs{color:var(--ink);opacity:.8}.gs svg{display:inline-block;width:13px;height:13px;margin-left:3px;vertical-align:-1px}.shp{margin:16px 0 0}dialog .gl+.note~.link{margin-right:22px}dialog .gl .row{padding:10px 0}.meal .link{margin-right:18px}
 button,.btn,a.main{transition:transform .12s,background .15s}button:active,.btn:active,a.main:active{transform:scale(.96)}
 input,select,textarea{border-radius:14px;border-color:light-dark(#14141433,#ffffff40);background:light-dark(#fff,#100e11)}input:focus,select:focus,textarea:focus{border-color:var(--ink)}
 .main{border-radius:18px;box-shadow:inset 0 -3px 0 #0000001f}.mv button,.two button,.btn,#bf button{border-radius:16px}.plus{border-radius:50%}.plus:active{transform:scale(.85) rotate(90deg)}
@@ -578,6 +578,7 @@ function vToday(){
    <label>Run, km<input id="mvrun" inputmode="decimal" data-mv="run" value="${M.run||''}" placeholder="0"></label>
    <button data-a="gym" aria-pressed="${!!M.gym}">${exName(S.profile)}${M.gym?' done':''}</button></div>
    <p class="note">Already built into your calories, so don't eat extra to make up for it.</p></section>`:''}
+  ${L.length?'<button class="btn wide" data-a="shareday">Share my day</button>':''}
   ${S.skip?.[day]?'<p class="skp"><b>Not counting this day.</b> <button class="link" data-a="skipday">Count it again</button></p>':L.length?'<button class="link skp" data-a="skipday">Missed logging some? Don\'t count this day</button>':''}</main>`;
 }
 // Foods logged together as one meal show as one line. A meal with one food left is just that food
@@ -585,7 +586,7 @@ const partsOf=E=>{const o=[],seen=new Set();for(const e of E){const L=e.gi?E.fil
 const eRow=e=>`<button class="row" data-a="edit" data-id="${e.id}">${pic(e.name)}<span>${esc(e.name)}<small>${e.g&&countOf(S.foods[e.food],e.g)?esc(countOf(S.foods[e.food],e.g))+', '+r1(e.g)+' '+unit(e)+', ':e.g?(e.q?`${r1(e.q)} x ${r1(e.g/e.q)}`:r1(e.g))+' '+unit(e)+', ':''}${r0(e.p)} g protein</small></span><b>${r0(e.k)}</b></button>`;
 const gRow=x=>{const s=sum(x.L);return`<button class="row" data-a="grp" data-id="${x.gi}">${/🍽️/.test(pic(x.gn))?pic([...x.L].sort((a,b)=>b.k-a.k)[0].name):pic(x.gn)}<span>${esc(x.gn)}<small class="gs">${x.L.length} items, ${r0(s.p)} g protein${ic('r')}</small></span><b>${r0(s.k)}</b></button>`};
 const grpOf=gi=>list(day).filter(e=>e.gi&&e.gi===gi);
-function vGroup(gi){const L=grpOf(gi),n=L[0]?.gn||'Meal';if(L.length<2){close();return}ctx={gi,m:L[0].m};open(n,`${tiles4(sum(L))}<section class="gl">${L.map(eRow).join('')}</section><p class="note">Tap an item to change or remove it.</p><div class="two"><button data-a="grpsave">Save for next time</button><button data-a="grpsplit">Split it up</button></div><button class="link" data-a="grprm">Remove this meal</button>`)}
+function vGroup(gi){const L=grpOf(gi),n=L[0]?.gn||'Meal';if(L.length<2){close();return}ctx={gi,m:L[0].m};open(n,`${tiles4(sum(L))}<section class="gl">${L.map(eRow).join('')}</section><p class="note">Tap an item to change or remove it.</p><div class="two"><button data-a="grpsave">Save for next time</button><button data-a="grpsplit">Split it up</button></div><button class="link" data-a="sharegrp">Share</button><button class="link" data-a="grprm">Remove this meal</button>`)}
 // After changing one item of a meal, go back to that meal
 const backTo=gi=>{if(gi&&grpOf(gi).length>1)vGroup(gi);else close()};
 // A picture for a food or meal, going by its name. First match wins, so dishes come before what is in them
@@ -1600,6 +1601,28 @@ async function safeStart(){const at=S.rev||0;
   ready=true;try{if(S.profile&&!await navigator.storage?.persisted?.())await navigator.storage?.persist?.()}catch{}
   await safeSave()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&safeT)safeSave()});addEventListener('pagehide',()=>{if(safeT)safeSave()});
+/* ---------- share a day or one meal, as a picture or as text ---------- */
+const amtOf=e=>{const c=e.g&&countOf(S.foods[e.food],e.g);return c?c:e.g?`${e.q?r1(e.q)+' x '+r1(e.g/e.q):r1(e.g)} ${unit(e)}`:''};
+const shareParts=gi=>{const L=gi?grpOf(gi):list(day);return gi?[{h:'',k:0,rows:L.map(e=>({...e}))}]:[...new Set([...MEALS,...L.map(e=>e.m)])].map(m=>{const E=L.filter(e=>e.m===m);return E.length&&{h:m,k:sum(E).k,rows:partsOf(E)}}).filter(Boolean)};
+function dayAsText(t,P,T){const o=[t,`${r0(T.k)} Cal, ${r0(T.p)} g protein, ${r0(T.c)} g carbs, ${r0(T.f)} g fat`],one=e=>`${e.name}${amtOf(e)?', '+amtOf(e):''}: ${r0(e.k)}`;
+  for(const s of P){o.push('');if(s.h)o.push(`${s.h.toUpperCase()}, ${r0(s.k)} Cal`);for(const r of s.rows){if(r.gi&&r.L){o.push(`${r.gn}: ${r0(sum(r.L).k)}`);r.L.forEach(e=>o.push('  '+one(e)))}else o.push(one(r))}}return o.join('\n')}
+function sharePic(t,P,T){const W=1080,M=64,c=document.createElement('canvas'),x=c.getContext('2d'),R=document.createElement('i');document.body.append(R);
+  const col=(v,d)=>{R.style.color=`var(${v})`;x.fillStyle=d;x.fillStyle=getComputedStyle(R).color;return x.fillStyle},C={y:col('--y','#ff5fa2'),k:col('--k','#141414'),bg:col('--bg','#fff'),ink:col('--ink','#141414'),mut:col('--mut','#5c5b55'),ln:col('--ln','#d9d3d7')};R.remove();
+  const wrap=(s,f,w)=>{x.font=f;const o=[];let l='';for(const q of String(s).split(' ')){const n=l?l+' '+q:q;if(l&&x.measureText(n).width>w){o.push(l);l=q}else l=n}o.push(l);if(o.length>2){o.length=2;o[1]+='...'}return o};
+  const F={h:'800 62px BC, Impact, sans-serif',n:'400 40px B, sans-serif',g:'700 40px B, sans-serif',s:'400 32px B, sans-serif',v:'800 50px BC, Impact, sans-serif',u:'800 38px BC, Impact, sans-serif'};
+  // Goes through it all twice: once to see how tall it is, once to draw
+  const go=on=>{let y=0;const put=(s,X,Y,f,k,a='left')=>{if(!on)return;x.font=f;x.fillStyle=k;x.textAlign=a;x.fillText(s,X,Y)};
+    const H=wrap(t,'700 46px B, sans-serif',W-M*2),top=H.length*56;const hh=top+396;if(on){x.fillStyle=C.bg;x.fillRect(0,0,W,c.height);x.fillStyle=C.y;x.fillRect(0,0,W,hh)}
+    H.forEach((l,i)=>put(l,M,86+i*56,'700 46px B, sans-serif',C.k));y=top+236;x.font='800 230px BC, Impact, sans-serif';const big=r0(T.k),bw=x.measureText(big).width;put(big,M-6,y,'800 230px BC, Impact, sans-serif',C.k);put('Cal',M+bw+14,y-4,'800 70px BC, Impact, sans-serif',C.k);
+    [['g protein',T.p],['g carbs',T.c],['g fat',T.f]].forEach(([l,v],i)=>{const X=M+i*330;x.font='800 64px BC, Impact, sans-serif';const w=x.measureText(r0(v)).width;put(r0(v),X,y+104,'800 64px BC, Impact, sans-serif',C.k);put(l,X+w+10,y+102,'700 36px B, sans-serif',C.k)});y=hh+20;
+    const row=(e,sub)=>{const X=sub?M+34:M,f=sub?F.s:e.L?F.g:F.n,lh=sub?40:50,nm=e.L?e.gn:e.name,a=e.L?'':amtOf(e),N=wrap(sub&&a?nm+', '+a:nm,f,W-M-X-190);y+=sub?6:16;N.forEach((l,i)=>put(l,X,y+lh*(i+1)-10,f,sub?C.mut:C.ink));put(r0(e.L?sum(e.L).k:e.k),W-M,y+lh-8,sub?F.u:F.v,sub?C.mut:C.ink,'right');y+=N.length*lh;if(!sub&&a){put(a,X,y+32,F.s,C.mut);y+=42}if(e.L)e.L.forEach(z=>row(z,1));if(!sub)y+=8};
+    for(const s of P){if(s.h){y+=44;put(s.h,M,y+50,F.h,C.ink);put(r0(s.k),W-M,y+50,F.h,C.ink,'right');y+=70;if(on){x.fillStyle=C.ln;x.fillRect(M,y,W-M*2,3)}y+=4}s.rows.forEach(r=>row(r))}
+    put('Tally',W/2,y+84,'800 40px BC, Impact, sans-serif',C.mut,'center');return y+120};
+  c.width=W;c.height=Math.min(9000,go(0));go(1);return c}
+function vShare(gi){const L=gi?grpOf(gi):list(day);if(!L.length){toast('Nothing logged yet');return}const T=sum(L),t=gi?L[0].gn:'What I ate, '+nice(day,{weekday:'long',day:'numeric',month:'long'}),P=shareParts(gi),c=sharePic(t,P,T);
+  ctx={txt:dayAsText(t,P,T)};const me=ctx;me.picP=new Promise(ok=>c.toBlob(b=>ok(b?me.pic=new File([b],gi?'my-meal.png':`my-day-${day}.png`,{type:'image/png'}):null),'image/png'));
+  open(gi?'Share this meal':'Share my day',`<button class="main" data-a="picsave">Share picture</button><button class="btn wide" data-a="sharecopy">Copy as text</button><img class="full shp" id="shp" alt="${esc(t)}, ${r0(T.k)} calories">`);$('#shp').src=c.toDataURL('image/png')}
+Object.assign(PA,{shareday:()=>vShare(),sharegrp:()=>vShare(ctx.gi),sharecopy:async()=>{try{await navigator.clipboard.writeText(ctx.txt);toast('Copied. Paste it anywhere.')}catch{open('Copy this',`<textarea rows="12" readonly>${esc(ctx.txt)}</textarea><p class="note">Press and hold, then Select All and Copy.</p>`)}}});
 /* ---------- barcode ---------- */
 let cam,loop,track,live=false;
 ZXingWASM.prepareZXingModule({overrides:{locateFile:(p,x)=>p.endsWith('.wasm')?new URL('zxing_reader.wasm',location.href).href:x+p}});
@@ -1706,6 +1729,6 @@ addEventListener('resize',()=>{if(tab==='progress'&&S.profile)chart()});
 paintSkin();draw();loadShots();safeStart();setTimeout(()=>S.profile&&loadDb(),2500);// Looks for a new version on opening and whenever you come back, then offers it
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')){const sw=navigator.serviceWorker;let had=!!sw.controller,at=Date.now();
   sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-at>6e4){at=Date.now();r.update().catch(()=>{})}})).catch(()=>{});
-  sw.addEventListener('controllerchange',async()=>{if(!had){had=true;return}try{if((await(await fetch('sw.js',{cache:'no-store'})).text()).includes("'shelf-59'"))return}catch{}if($('#upd'))return;const b=document.createElement('button');b.id='upd';b.textContent='New version ready. Tap to update';b.onclick=()=>location.reload();document.body.append(b)})}
+  sw.addEventListener('controllerchange',async()=>{if(!had){had=true;return}try{if((await(await fetch('sw.js',{cache:'no-store'})).text()).includes("'shelf-60'"))return}catch{}if($('#upd'))return;const b=document.createElement('button');b.id='upd';b.textContent='New version ready. Tap to update';b.onclick=()=>location.reload();document.body.append(b)})}
 
 </script></body></html>
