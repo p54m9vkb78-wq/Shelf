@@ -594,7 +594,7 @@ const weekBars=()=>{const D=[...Array(7)].map((_,i)=>shift(today(),i-6)).map(d=>
 const waistCard=()=>{const k=Object.keys(S.waist||{}).sort();if(!k.length)return'';const a=S.waist[k[0]],b=S.waist[k.at(-1)];return`<section><h2>Waist</h2><p><b>${r1(b)} cm</b> on ${nice(k.at(-1))}${k.length>1?`, ${Math.abs(a-b)<.3?'same as':r1(Math.abs(a-b))+' cm '+(b<a?'down':'up')+' since'} ${nice(k[0])}`:''}.</p></section>`};
 function vProgress(){
   const P=S.profile,ks=Object.keys(S.weight).sort(),last=ks.length?S.weight[ks[ks.length-1]]:P.weight,L=learn();
-  const lost=P.start-last,mon=shift(today(),-((new Date().getDay()+6)%7));let st=0,sn=0,g=0,rn=0,kc=0,kn=0;
+  const from=startW(),lost=from-last,mon=shift(today(),-((new Date().getDay()+6)%7));let st=0,sn=0,g=0,rn=0,kc=0,kn=0;
   for(let i=0;i<7;i++){const d=shift(mon,i),m=S.move[d]||{};if(m.steps){st+=m.steps;sn++}if(m.gym)g++;rn+=m.run||0;const s=sum(list(d)).k;if(s&&d<today()&&counts(d)){kc+=s;kn++}}
   let card;
   if(!L.ready)card=`<h2>Calibration</h2><p>After 14 days of food and 6 weigh-ins spread over two weeks, this works out what your body really burns and corrects your target.</p>${S.cal0>today()?`<p>Starts <b>${nice(S.cal0)}</b>. Nothing before then counts.</p>`:`<p>So far: <b>${Math.min(14,L.d)} of 14</b> days, <b>${Math.min(6,L.w)} of 6</b> weigh-ins${S.cal0?`, counting from ${nice(S.cal0)}`:''}.</p>`}<button class="btn wide" data-a="begin">${S.cal0?'Change my start day':'Set my start day'}</button>`;
@@ -602,21 +602,25 @@ function vProgress(){
   else{const off=L.want-L.k;card=`<h2>What your body says</h2><p>You're averaging <b>${r0(L.eat)} Cal</b> and ${Math.abs(L.rate)<.05?'holding steady':(L.rate<0?'losing':'gaining')+` <b>${Math.abs(L.rate).toFixed(2)} kg a week</b>`}. That puts your real burn near <b>${r0(L.burn)} Cal</b>.</p>`+
    (Math.abs(off)>=100?`<button class="main" data-a="apply" data-k="${L.want}">Change target to ${r0(L.want)} Cal</button>`:`<p>Your target is right. Leave it alone.</p>`)+'<button class="link" data-a="begin">Start fresh from a new day</button>'}
   return `<header class="ticket short"><h1>Progress</h1><div class="price"><strong>${r1(last)}</strong><span>kg<br>now</span></div>
-  <p class="eaten">${P.pace<0?`${last>P.start?r1(last-P.start)+' kg up, ':''}${last<P.goal?r1(P.goal-last)+' kg to go':'Goal reached'}`:!P.pace?'Holding steady':`${lost>0?r1(lost)+' kg down, ':''}${last>P.goal?r1(last-P.goal)+' kg to go':'Goal reached. Time to hold steady'}`}</p></header>
+  <p class="eaten">${P.pace<0?`${last>from?r1(last-from)+' kg up, ':''}${last<P.goal?r1(P.goal-last)+' kg to go':'Goal reached'}`:!P.pace?'Holding steady':`${lost>0?r1(lost)+' kg down, ':''}${last>P.goal?r1(last-P.goal)+' kg to go':'Goal reached. Time to hold steady'}`}</p></header>
   <main><button class="main pgb" data-a="weigh">Log weight</button>
   <section><svg id="ch" height="220" role="img" aria-label="Weight over time against the goal line"></svg><p class="note">${ks.length?'Dots are weigh-ins. The thick line is your trend, the thin one is the plan.':'Your trend shows here after the first few weigh-ins. Same time each morning works best.'}</p></section>
   ${weekBars()}${waistCard()}${photoCard()}${S.nocal?'':`<section class="cal">${card}</section>`}
   <section><h2>This week</h2><div class="wk"><div><b>${kn?r0(kc/kn):'0'}</b><span>average Cal</span></div><div><b>${sn?r0(st/sn):'0'}</b><span>average steps</span></div><div><b>${g} of ${P.gym}</b><span>${esc(exName(P)==='Workout'?'workouts':exName(P).toLowerCase())}</span></div><div><b>${r1(rn)}</b><span>km run</span></div></div></section>
   ${ks.length?`<section><h2>Weigh-ins</h2>${ks.slice(-8).reverse().map(k=>`<button class="row" data-a="weigh" data-d="${k}"><span>${nice(k)}</span><b>${r1(S.weight[k])} kg</b></button>`).join('')}</section>`:''}</main>`;
 }
+// What you typed at setup is often a guess, so the first real weigh-in of that week is where you started
+const startW=()=>{const P=S.profile,k=Object.keys(S.weight).sort().find(k=>k>=P.startDate);return k&&gap(P.startDate,k)<=7?S.weight[k]:P.start};
+// The plan line starts from wherever you were when you last changed the plan
+const planFrom=()=>{const P=S.profile;return P.planD?{w:P.planW,d:P.planD}:{w:startW(),d:P.startDate}};
 function chart(){
   const s=$('#ch'),P=S.profile,ks=Object.keys(S.weight).sort().filter(k=>!S.cal0||k>=S.cal0),w=s.clientWidth||320,h=220,x0=P.startDate<(ks[0]||P.startDate)?P.startDate:(ks[0]||P.startDate);
   // Zoomed to where you are, with three weeks of plan ahead. Showing the whole journey squashed the weigh-ins into a corner
-  const total=Math.max(35,gap(x0,today())+21),end=P.pace?P.pace>0?Math.max(P.goal,P.start-P.pace*total/7):Math.min(P.goal,P.start-P.pace*total/7):P.start;
-  const ys=ks.map(k=>S.weight[k]),hi=Math.max(P.start,end,...ys)+.6,lo=Math.min(P.start,end,...ys)-.6;
+  const total=Math.max(35,gap(x0,today())+21),A=planFrom(),da=gap(x0,A.d),at=d=>{const v=A.w-P.pace*(d-da)/7;return P.pace>0?Math.max(P.goal,v):Math.min(P.goal,v)},d0=Math.max(0,da),d1=Math.min(total,da+(P.pace?Math.max(0,(A.w-P.goal)/P.pace*7):0));
+  const ys=ks.map(k=>S.weight[k]),pv_=P.pace&&d1>d0?[at(d0),at(d1)]:ys.length?[]:[A.w],hi=Math.max(...pv_,...ys)+.6,lo=Math.min(...pv_,...ys)-.6;
   const X=d=>34+d/total*(w-44),Y=v=>12+(hi-v)/(hi-lo)*(h-40);let o='';
   const step=hi-lo>12?4:hi-lo>5?2:1;for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)o+=`<line x1="34" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" class="g"/><text x="0" y="${Y(v)+4}">${v}</text>`;
-  if(P.pace){const e=(P.start-P.goal)/P.pace*7;o+=`<path class="pl" d="M${X(0)} ${Y(P.start)}L${X(Math.min(e,total))} ${Y(P.pace>0?Math.max(P.goal,P.start-P.pace*total/7):Math.min(P.goal,P.start-P.pace*total/7))}"/>`}
+  if(P.pace&&d1>d0)o+=`<path class="pl" d="M${X(d0)} ${Y(at(d0))}L${X(d1)} ${Y(at(d1))}"/>`;
   const pts=ks.map(k=>[gap(x0,k),S.weight[k]]);let a=null;const tr=pts.map(([d,v],i)=>{a=a===null?v:a+(v-a)*(1-Math.pow(.86,Math.max(1,d-pts[i-1][0])));return[d,a]});
   if(tr.length>1)o+=`<path class="tr" d="M${tr.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L')}"/>`;
   o+=pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5"/>`).join('');
@@ -1550,7 +1554,7 @@ document.addEventListener('change',e=>{if(tn&&e.target.id==='tba')tn.a=e.target.
 Object.assign(PA,{exn:b=>{const i=+b.dataset.i,x=tn.ex[i];x.n=Math.min(14,x.n+ +b.dataset.n);if(x.n<1)tn.ex.splice(i,1);tnDraw()},tune:()=>vTune(),tmode:b=>{const m=b.dataset.v;if(m!==tn.mode){tn.mode=m;if(m==='gain'){tn.pace=.2;if(tn.goal<=tn.weight)tn.goal=Math.round(tn.weight+3)}else if(m==='lose'){tn.pace=Math.min(.5,tnTop());if(tn.goal>=tn.weight)tn.goal=Math.max(Math.ceil(18.5*(S.profile.height/100)**2),Math.round(tn.weight-5))}}tnDraw()},
  tlev:b=>{const l=LEVELS[b.dataset.i];tn.ex=lvEx(l);tn.steps=l[2];tn.run=l[4];tn.open=0;tnDraw()},tbx:()=>{tn.a=tn.b='';tnDraw()},
  tsave:()=>{const n=tnP();let e=tnErr(n);if(!e&&(tn.a||tn.b)){if(!tn.a||!tn.b)e='Pick both dates for the break, or clear it.';else if(tn.b<tn.a)e='The break ends before it starts.';else if(gap(tn.a,tn.b)>120)e='Breaks can be up to 120 days. For longer, choose Hold steady.'}if(e){$('#terr').textContent=e;sh.scrollTop=0;return}
-  const o=S.profile,ob=S.brk;if(Math.sign(o.pace)!==Math.sign(n.pace)||!o.startDate){n.start=n.weight;n.startDate=today()}S.profile=n;S.brk=tn.a?{a:tn.a,b:tn.b}:null;tn=null;save();close();draw();scrollTo(0,0);toast(`Saved. ${r0(plan().k)} Cal a day`,()=>{S.profile=o;S.brk=ob})}});
+  const o=S.profile,ob=S.brk;if(Math.sign(o.pace)!==Math.sign(n.pace)||!o.startDate){n.start=n.weight;n.startDate=today()}if(['weight','goal','pace'].some(k=>o[k]!==n[k])){n.planW=n.weight;n.planD=today()}S.profile=n;S.brk=tn.a?{a:tn.a,b:tn.b}:null;tn=null;save();close();draw();scrollTo(0,0);toast(`Saved. ${r0(plan().k)} Cal a day`,()=>{S.profile=o;S.brk=ob})}});
 /* ---------- second copy: a separate store on the phone, plus the last 10 days as they were ---------- */
 const safeDb=()=>new Promise((ok,no)=>{const r=indexedDB.open('shelf-safe',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const safeDo=async(mode,fn)=>{const d=await safeDb();return new Promise((ok,no)=>{const t=d.transaction('c',mode),q=fn(t.objectStore('c'));t.oncomplete=()=>{d.close();ok(q?.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}})};
@@ -1651,7 +1655,7 @@ document.addEventListener('submit',e=>{e.preventDefault();({...AIF,pf:saveProfil
   if(ctx.e)Object.assign(list(day).find(x=>x.id===ctx.e.id)||{},v);else put({...v,c:0,f:0});save();close();tab='today';draw();toast(ctx.e?'Saved':'Added')},
  mf:()=>{const items=list(day).filter(x=>x.m===ctx.sm).map(({id,t,m,...x})=>x);S.meals.unshift({id:uid(),name:$('#mn').value.trim()||ctx.sm,items});save();close();toast('Meal saved')},
  sdf:()=>{const d=$('#sdd').value,w=num($('#sdw').value);if(!d||d<shift(today(),-60)||d>shift(today(),60)){$('#sderr').textContent='Pick a day within about two months.';return}if(w<35||w>300){$('#sderr').textContent='Enter your weight in kg.';return}
-  const P=S.profile,o={c:S.cal0,p:{...P},w:S.weight[d]};S.cal0=d;P.start=w;P.startDate=d;if(d<=today()&&S.weight[d]==null)S.weight[d]=w;save();close();draw();toast(d>today()?`Starting ${nice(d)}`:'Fresh start set',()=>{S.cal0=o.c;S.profile=o.p;if(o.w==null)delete S.weight[d]})},
+  const P=S.profile,o={c:S.cal0,p:{...P},w:S.weight[d]};S.cal0=d;P.start=w;P.startDate=d;delete P.planW;delete P.planD;if(d<=today()&&S.weight[d]==null)S.weight[d]=w;save();close();draw();toast(d>today()?`Starting ${nice(d)}`:'Fresh start set',()=>{S.cal0=o.c;S.profile=o.p;if(o.w==null)delete S.weight[d]})},
  wf:()=>{const v=num($('#wv').value),d=$('#wd').value||today();if(v<35||v>300||d>today()){$('#werr').textContent=d>today()?'That date is in the future.':'Enter your weight in kg.';return}if(ctx.d!==d&&S.weight[ctx.d]&&$('[data-a=delw]'))delete S.weight[ctx.d];const ws=$('#ww').value.trim(),wa=num(ws);if(ws&&(wa<40||wa>200)){$('#werr').textContent='Enter your waist in cm, or leave it blank.';return}S.weight[d]=v;const W={...(S.waist||{})};if(ctx.d!==d)delete W[ctx.d];if(ws)W[d]=wa;else delete W[d];S.waist=W;save();close();draw();toast('Saved')}
 })[e.target.id]?.()});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){more=25;results(t.value.trim())}else if(t.id==='cmain'){S.skin=t.value;save();paintSkin()}else if(t.id==='cback'){S.bgc=t.value;save();paintSkin()}else if(t.id==='g'||t.id==='gn')calcP();else if(t.dataset.mv){const m=S.move[day]??={};m[t.dataset.mv]=num(t.dataset.mv==='steps'?t.value.replace(/[ ,]/g,''):t.value);save()}});
@@ -1663,6 +1667,6 @@ addEventListener('resize',()=>{if(tab==='progress'&&S.profile)chart()});
 paintSkin();draw();loadShots();safeStart();setTimeout(()=>S.profile&&loadDb(),2500);// Looks for a new version on opening and whenever you come back, then offers it
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')){const sw=navigator.serviceWorker;let had=!!sw.controller,at=Date.now();
   sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-at>6e4){at=Date.now();r.update().catch(()=>{})}})).catch(()=>{});
-  sw.addEventListener('controllerchange',async()=>{if(!had){had=true;return}try{if((await(await fetch('sw.js',{cache:'no-store'})).text()).includes("'shelf-54'"))return}catch{}if($('#upd'))return;const b=document.createElement('button');b.id='upd';b.textContent='New version ready. Tap to update';b.onclick=()=>location.reload();document.body.append(b)})}
+  sw.addEventListener('controllerchange',async()=>{if(!had){had=true;return}try{if((await(await fetch('sw.js',{cache:'no-store'})).text()).includes("'shelf-55'"))return}catch{}if($('#upd'))return;const b=document.createElement('button');b.id='upd';b.textContent='New version ready. Tap to update';b.onclick=()=>location.reload();document.body.append(b)})}
 
 </script></body></html>
