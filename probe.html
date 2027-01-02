@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>Connection test</title><pre id=o>testing</pre><script>
+const o=document.getElementById('o'),U='https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token';
+(async()=>{o.textContent='';const t=async(n,f)=>{try{const r=await f();o.textContent+=n+': answered '+r.status+' '+r.type+'\n'}catch(e){o.textContent+=n+': blocked, '+e.message+'\n'}};
+await t('token with header',()=>fetch(U,{method:'POST',headers:{Authorization:'ApiKey test'}}));
+await t('data with header',()=>fetch('https://personal.connectapi.garmin.com/',{headers:{Authorization:'Bearer test'}}));
+await t('reachable at all',()=>fetch(U,{method:'POST',mode:'no-cors'}));o.textContent+='done'})()</script>
